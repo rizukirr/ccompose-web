@@ -1,0 +1,17 @@
+:root {
+  --ifm-color-primary: #a43c16;
+  --ifm-background-color: #faf8f4;
+  --ifm-font-family-base: system-ui, sans-serif;
+  --ifm-font-family-monospace: ui-monospace, monospace;
+  --ifm-heading-font-weight: 650;
+}
+
+[data-theme='dark'] {
+  --ifm-color-primary: #f5a477;
+  --ifm-background-color: #1b1b1d;
+}
+
+:focus-visible {
+  outline: 3px solid var(--ifm-color-primary);
+  outline-offset: 4px;
+}
