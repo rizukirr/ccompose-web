@@ -4,6 +4,7 @@ import {readFile, readdir} from 'node:fs/promises'
 import {spawnSync} from 'node:child_process'
 import {codeHashes, convert, hash, migrate, rewrite} from '../scripts/migrate-wiki.mjs'
 import sidebars from '../sidebars.js'
+import example from '../src/examples/first-program.js'
 
 const manifest = JSON.parse(await readFile(new URL('../migration-manifest.json', import.meta.url), 'utf8'))
 const names = new Set(['Home', 'Text', 'Getting-Started'])
@@ -13,6 +14,13 @@ const expectedOrder = [
   'Text-Input', 'Styling', 'Interaction', 'Floating', 'Scroll', 'Custom-Drawing',
   'Transitions', 'API-Reference', 'Raylib-Integration', 'Headless-Mode', 'Troubleshooting'
 ]
+
+test('homepage example exactly matches the first Getting started C block', async () => {
+  const document = await readFile(new URL('../docs/wiki/Getting-Started.md', import.meta.url), 'utf8')
+  const block = document.match(/^```c\n([\s\S]*?)^```/m)
+  assert.ok(block, 'Getting started must contain a C example')
+  assert.equal(example, block[1])
+})
 
 test('root package leaves generated JavaScript module classification automatic', async () => {
   const packageJson = JSON.parse(await readFile(new URL('../package.json', import.meta.url), 'utf8'))

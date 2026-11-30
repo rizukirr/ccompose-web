@@ -1,13 +1,30 @@
+/* Hallmark · shape: code-led documentation · genre: modern-minimal · theme: custom · job: try · idea: "Read the complete first ccompose program before opening the guide" · vibe: "Direct technical reading with warm ink" · hero: compact left-aligned introduction · nav: Docusaurus documentation navbar and drawer · footer: Docusaurus documentation links · imagery: none · signature: complete Getting started C example
+ * paper: #faf8f4 · accent: #a43c16 · display: system-ui · body: system-ui · axes: warm paper/system display/rust accent · posture: restrained · contrast: pending browser verification · fold: pending browser verification · v2.0.0 */
+/* Hallmark · pre-emit critique: P4 H4 E3 S4 R4 V3 · weakest: E, browser rendering remains unchecked, heading balance and wrapping guards support the approved compact layout */
+/* Hallmark · waive 64 · --font-outlier is ui-monospace and .home-kicker uses that technical-label role · C11 / Clay / raylib identifies the language and renderer stack beside the complete ccompose program, tying the label to its code material */
 :root {
   --ifm-color-primary: #a43c16;
+  --ifm-color-primary-dark: #943614;
+  --ifm-color-primary-darker: #8b3313;
+  --ifm-color-primary-darkest: #732a0f;
+  --ifm-color-primary-light: #b44218;
+  --ifm-color-primary-lighter: #bd4519;
+  --ifm-color-primary-lightest: #d54e1d;
   --ifm-background-color: #faf8f4;
   --ifm-font-family-base: system-ui, sans-serif;
   --ifm-font-family-monospace: ui-monospace, monospace;
+  --font-outlier: ui-monospace, monospace;
   --ifm-heading-font-weight: 650;
 }
 
 [data-theme='dark'] {
   --ifm-color-primary: #f5a477;
+  --ifm-color-primary-dark: #f28d54;
+  --ifm-color-primary-darker: #f18142;
+  --ifm-color-primary-darkest: #ec5e0e;
+  --ifm-color-primary-light: #f8bb9a;
+  --ifm-color-primary-lighter: #f9c7ac;
+  --ifm-color-primary-lightest: #fde9df;
   --ifm-background-color: #1b1b1d;
 }
 
@@ -15,3 +32,30 @@
   outline: 3px solid var(--ifm-color-primary);
   outline-offset: 4px;
 }
+
+html,
+body {
+  overflow-x: clip;
+}
+
+.home {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: clamp(2rem, 6vw, 6rem) 1.5rem;
+}
+
+.home-intro { max-width: 800px; }
+.home-kicker { font-family: var(--font-outlier); }
+.home h1 {
+  font-size: clamp(2.75rem, 7vw, 5.75rem);
+  line-height: 1.05;
+  letter-spacing: -0.05em;
+  overflow-wrap: break-word;
+  min-width: 0;
+  text-wrap: balance;
+}
+.home-description { max-width: 38rem; font-size: 1.2rem; }
+.home-actions { display: flex; flex-wrap: wrap; gap: 1rem; margin: 2rem 0 4rem; }
+.home-example { min-width: 0; }
+.home-example pre { max-height: 36rem; overflow: auto; }
+.home-next { margin-top: 3rem; max-width: 48rem; }
