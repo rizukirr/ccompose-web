@@ -1,6 +1,6 @@
 # ccompose website
 
-Local Docusaurus documentation and a code-led homepage for [ccompose](https://github.com/rizukirr/ccompose). The imported wiki snapshot and content hashes are recorded in `migration-manifest.json`. See [NOTICE.md](NOTICE.md) for attribution and licensing limits.
+Docusaurus documentation and a code-led homepage for [ccompose](https://github.com/rizukirr/ccompose), published at https://rizukirr.github.io/ccompose-web/. The imported wiki snapshot and content hashes are recorded in `migration-manifest.json`. See [NOTICE.md](NOTICE.md) for attribution and licensing limits.
 
 ## Local development
 
@@ -84,4 +84,6 @@ node scripts/check-site.mjs build-subpath /ccompose-web/
 SITE_URL=https://rizukirr.github.io BASE_URL=/ccompose-web/ npm run serve -- --dir build-subpath
 ```
 
-These are build and local preview examples, not deployment instructions. No remote has been created and nothing has been published. GitHub Actions permissions and deployment configuration remain a separate user-approved step.
+## Deployment
+
+The site is published at https://rizukirr.github.io/ccompose-web/. Every push to `main` runs `.github/workflows/deploy.yml`, which runs `npm test`, builds with `SITE_URL=https://rizukirr.github.io` and `BASE_URL=/ccompose-web/`, checks the output with `check-site.mjs`, and deploys it to GitHub Pages. A failing test or check stops the deploy. To redeploy without a new commit, run the workflow from the Actions tab.
