@@ -15,6 +15,25 @@ const expectedOrder = [
   'Transitions', 'API-Reference', 'Raylib-Integration', 'Headless-Mode', 'Troubleshooting'
 ]
 
+// Doc ids in sidebar order, including a category's own linked doc before its items.
+const sidebarDocs = items => items.flatMap(item => typeof item === 'string' ? [item]
+  : [...(item.link?.type === 'doc' ? [item.link.id] : []), ...sidebarDocs(item.items)])
+
+test('every API reference page is in the sidebar exactly once and linked from the index', async () => {
+  const pages = (await readdir(new URL('../docs/wiki/api/', import.meta.url)))
+    .filter(name => name.endsWith('.md')).map(name => `api/${name.replace(/\.md$/, '')}`).sort()
+  const listed = sidebarDocs(sidebars.docs).filter(id => id.startsWith('api/'))
+  assert.equal(new Set(listed).size, listed.length)
+  assert.deepEqual([...listed].sort(), pages)
+  const index = await readFile(new URL('../docs/wiki/API-Reference.md', import.meta.url), 'utf8')
+  for (const page of pages) assert.ok(index.includes(`(./${page}.md)`), page)
+  for (const page of pages) {
+    const text = await readFile(new URL(`../docs/wiki/${page}.md`, import.meta.url), 'utf8')
+    assert.match(text, /^## Example\n\n```c\n/m, `${page} needs a C example`)
+    assert.match(text, /^## Reference\n/m, `${page} needs a reference table`)
+  }
+})
+
 test('homepage example exactly matches the first Getting started C block', async () => {
   const document = await readFile(new URL('../docs/wiki/Getting-Started.md', import.meta.url), 'utf8')
   const block = document.match(/^```c\n([\s\S]*?)^```/m)
@@ -53,13 +72,14 @@ test('does not rewrite fenced examples, including indented and longer fences', (
 })
 
 test('manifest and sidebar cover every imported source page exactly once', async () => {
-  const filenames = (await readdir(new URL('../docs/wiki/', import.meta.url))).sort()
+  const filenames = (await readdir(new URL('../docs/wiki/', import.meta.url), {withFileTypes: true}))
+    .filter(entry => entry.isFile()).map(entry => entry.name).sort()
   const sourceFiles = manifest.pages.map(page => page.filename)
   assert.equal(sourceFiles.length, 23)
   assert.equal(new Set(sourceFiles).size, 23)
   assert.deepEqual(filenames, sourceFiles)
   assert.deepEqual(sourceFiles, expectedOrder.map(name => `${name}.md`).sort())
-  assert.deepEqual(sidebars.docs.flatMap(item => typeof item === 'string' ? [item] : item.items), expectedOrder)
+  assert.deepEqual(sidebarDocs(sidebars.docs).filter(id => !id.startsWith('api/')), expectedOrder)
   assert.deepEqual(sidebars.docs.slice(1).map(item => item.label), ['Getting started', 'Building UI', 'Reference'])
   assert.equal(manifest.sourceRepository, 'https://github.com/rizukirr/ccompose.wiki.git')
   assert.match(manifest.sourceCommit, /^[a-f\d]{40}$/)

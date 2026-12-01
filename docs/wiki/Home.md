@@ -63,7 +63,7 @@ int main(void) {
 
 ### Reference
 
-- [API reference](./API-Reference.md): every public macro, function, type and constant on one page
+- [API reference](./API-Reference.md): every public macro, function, type and constant, one page per area, each with an example
 - [raylib integration](./Raylib-Integration.md): mixing raw raylib calls with ccompose
 - [Headless mode](./Headless-Mode.md): `CCOMPOSE_NO_BACKEND`, CI & test patterns
 - [Troubleshooting](./Troubleshooting.md): common build & runtime mistakes
