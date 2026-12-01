@@ -78,8 +78,8 @@ Both fields default to `Fit()` because `Clay_SizingAxis` zero-initializes to `CL
 
 ```c
 typedef struct {
-    Clay_SizingAxis width;   // default Fit()
-    Clay_SizingAxis height;  // default Fit()
+    CC_SizingAxis width;   // default Fit()
+    CC_SizingAxis height;  // default Fit()
 } CC_SpacerOpts;
 ```
 

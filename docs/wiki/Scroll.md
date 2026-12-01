@@ -2,7 +2,7 @@
 
 # Scroll and clip
 
-Set `.clip` with a `Clay_ClipElementConfig` to hide overflow. Set `.childOffset` in the same struct to scroll the contents.
+Set `.clip` with a `CC_ClipElementConfig` to hide overflow. Set `.childOffset` in the same struct to scroll the contents.
 
 `CC_Scroll` updates the offset from raylib wheel and drag input, clamping it to measured content bounds. You can also set `.childOffset` directly.
 
@@ -164,9 +164,9 @@ Column("List",
 
 Read `Clay_GetScrollContainerData(CLAY_ID("List"))` to obtain content and viewport dimensions for your own clamping, as `CC_ScrollUpdate` does internally.
 
-## Interaction with `Clay_PointerOver`
+## Interaction with `CC_PointerOver`
 
-`Clay_PointerOver`, [`CC_Hovered`, and `CC_Clicked`](./Interaction.md) return `false` for elements clipped out of view by a parent's `.clip`. Scrolled-away buttons stop responding to hover.
+`CC_PointerOver`, [`CC_Hovered`, and `CC_Clicked`](./Interaction.md) return `false` for elements clipped out of view by a parent's `.clip`. Scrolled-away buttons stop responding to hover.
 
 `CC_ScrollUpdate` uses the same hit-test internally, so drag only starts when the press lands on the visible scroll viewport.
 

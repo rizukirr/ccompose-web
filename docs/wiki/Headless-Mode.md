@@ -67,7 +67,7 @@ int main(void) {
     // Inspect commands: they describe the layout even though nothing was drawn.
     int rects = 0, texts = 0;
     for (int32_t i = 0; i < commands.length; ++i) {
-        CC_RenderCommand *cmd = Clay_RenderCommandArray_Get(&commands, i);
+        CC_RenderCommand *cmd = CC_RenderCommandArray_Get(&commands, i);
         if (cmd->commandType == CLAY_RENDER_COMMAND_TYPE_RECTANGLE) ++rects;
         if (cmd->commandType == CLAY_RENDER_COMMAND_TYPE_TEXT)      ++texts;
     }
@@ -86,11 +86,11 @@ Headless builds use a fallback text measurement function that estimates width as
 If you need accurate measurement in headless mode (e.g. snapshot tests against rendered baselines), install your own measure function after `CC_Init()`:
 
 ```c
-static Clay_Dimensions my_measure(Clay_StringSlice text,
-                                  Clay_TextElementConfig *cfg,
+static CC_Dimensions my_measure(Clay_StringSlice text,
+                                  CC_TextElementConfig *cfg,
                                   void *user) {
     // ... your own font metrics ...
-    return (Clay_Dimensions){ width, height };
+    return (CC_Dimensions){ width, height };
 }
 
 CC_Init();
@@ -110,7 +110,7 @@ build_ui();
 CC_End();
 
 // Push the mouse cursor over "Save" and click
-Clay_SetPointerState((Clay_Vector2){ 100.0f, 200.0f }, /*is_down=*/true);
+Clay_SetPointerState((CC_Vector2){ 100.0f, 200.0f }, /*is_down=*/true);
 
 // Second frame: now CC_Hovered("Save") will be true
 CC_Begin();
@@ -119,7 +119,7 @@ assert(CC_Hovered("Save"));    // Uses the previous frame's layout
 CC_End();
 ```
 
-`CC_Clicked` always returns `false` in headless mode because `CC__MousePressedThisFrame()` has no mouse input source. For simulated presses, combine `Clay_PointerOver(CLAY_ID(...))` with your own press state, or use `Clay_OnHover` with a pointer-data state check.
+`CC_Clicked` always returns `false` in headless mode because `CC__MousePressedThisFrame()` has no mouse input source. For simulated presses, combine `CC_PointerOver(CLAY_ID(...))` with your own press state, or use `Clay_OnHover` with a pointer-data state check.
 
 ## CTest example
 

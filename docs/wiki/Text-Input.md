@@ -29,7 +29,7 @@ Zero-initialise it, then call `CC_TextEditSet(&e, "initial")` to give it content
 
 ## TextInput options
 
-`int TextInput(id, &edit, ...)` takes these designated initialisers.
+`int TextInput(id, &edit, ...)` takes these designated initialisers, which fill a `CC_TextInputOpts`. The macro calls `int CC_TextInput(const char *id, CC_TextEdit *edit, CC_TextInputOpts opts)`, which you can call directly when you build the options at runtime.
 
 | Option | Default |
 | --- | --- |
@@ -42,7 +42,7 @@ Zero-initialise it, then call `CC_TextEditSet(&e, "initial")` to give it content
 | `.placeholderColor` | `.textColor` at 45% alpha |
 | `.caretColor` | `.textColor` |
 | `.selectionColor` | none. Background of select-all text. |
-| `.cornerRadius` | 0 |
+| `.cornerRadius` | 0. A single `float` for all four corners. |
 | `.fontId`, `.fontSize` | the global font and size |
 | `.placeholder` | none. Shown while the field is empty. |
 

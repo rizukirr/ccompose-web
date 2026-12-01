@@ -40,7 +40,7 @@ Use `CC_Clicked` in normal C control flow to update app state. The element decla
 For callback handling, use `Clay_OnHover()`. It accepts a function pointer and `void *userData`, and passes `Clay_PointerData` to distinguish hover from press:
 
 ```c
-static void on_save(Clay_ElementId id, Clay_PointerData data, void *ud) {
+static void on_save(CC_ElementId id, Clay_PointerData data, void *ud) {
     if (data.state == CLAY_POINTER_DATA_PRESSED_THIS_FRAME) save_file();
 }
 
@@ -56,7 +56,7 @@ Button("Save", .backgroundColor = ...) {
 #define CC_Hovered(id) CC_PointerOver(CC_SID(CC__Str(id)))
 ```
 
-`CC_Hovered` wraps `Clay_PointerOver`. Pass any `const char *`, including a literal, stack buffer, or pointer into another string. `CC__Str` interns it with `CC_StrIntern`, then `CC_SID` hashes it into a `Clay_ElementId`.
+`CC_Hovered` wraps `Clay_PointerOver`. Pass any `const char *`, including a literal, stack buffer, or pointer into another string. `CC__Str` interns it with `CC_StrIntern`, then `CC_SID` hashes it into a `CC_ElementId`.
 
 ```c
 Box("Ping",
@@ -67,7 +67,7 @@ Box("Ping",
     .cornerRadius    = RadiusAll(6)) { }
 ```
 
-Use the same string content for the element and its hover or click query. For loop-generated ids, format a buffer with `snprintf`. To use indexed hashing directly, combine `CC_IDI("row", i)` with `Clay_PointerOver`.
+Use the same string content for the element and its hover or click query. For loop-generated ids, format a buffer with `snprintf`. To use indexed hashing directly, combine `CC_IDI("row", i)` with `CC_PointerOver`.
 
 ## `CC_Clicked`
 
@@ -113,7 +113,7 @@ Give buttons a non-empty id to query them. `Button("", ...)` still shows backgro
 
 ```c
 Button("SaveBtn",
-       //            ─── Clay_ElementDeclaration fields ───
+       //            ─── CC_ElementDeclaration fields ───
        .layout          = { .padding        = PadAll(12),
                             .childAlignment = { .x = AlignXCenter(),
                                                 .y = AlignYCenter() } },
@@ -206,6 +206,34 @@ Button("Toggle",
          .textColor = Color(255,255,255,255), .fontSize = 14);
 }
 ```
+
+## Reading an element's position and size
+
+`CC_ElementDataOf("id")` returns a `CC_ElementData` for the element with that id:
+
+| Field | Meaning |
+| --- | --- |
+| `.boundingBox` | `{x, y, width, height}` in window pixels, origin at the top left. |
+| `.found` | `false` when Clay has no element with that id. The box is then all zeros. |
+
+Use it to place something relative to an element that lives elsewhere in the tree, or to react to the size a `Grow()` element ended up with:
+
+```c
+CC_ElementData btn = CC_ElementDataOf("UserMenuBtn");
+if (menu_open && btn.found) {
+    Column("UserMenu",
+           .floating = { .attachTo = CC_ATTACH_TO_ROOT,
+                         .offset   = { btn.boundingBox.x,
+                                       btn.boundingBox.y + btn.boundingBox.height },
+                         .zIndex   = 500 }) {
+        Text("Profile", .fontSize = 14);
+    }
+}
+```
+
+For ids built at runtime, use `CC_GetElementData(CC_IDI("row", i))` or `CC_GetElementData(CC_SID(s))`. It takes a `CC_ElementId` and returns the same struct.
+
+The box comes from the last finished layout, so like hover and click it is one frame behind. Check `.found`, and expect an empty or stale box on the frame an element first appears or changes size. To anchor a popup that must track its anchor exactly, [attach it by id](./Floating.md#dropdown-attached-by-id) instead.
 
 ## Gotchas
 

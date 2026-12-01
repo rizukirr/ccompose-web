@@ -59,7 +59,7 @@ Use the literal `CC_FloatingElementConfig` whenever you need attach points, offs
 | `.offset` | `CC_Vector2` pixel offset applied after anchoring. |
 | `.expand` | `CC_Dimensions` that grows the element's bounding box outward from its anchored position. |
 | `.zIndex` | Integer draw order. Higher = on top. |
-| `.pointerCaptureMode` | Whether this element captures pointer events or passes them through. |
+| `.pointerCaptureMode` | `CC_POINTER_CAPTURE_MODE_CAPTURE` *(default)*: the floating element takes hover and clicks. `CC_POINTER_CAPTURE_MODE_PASSTHROUGH`: input reaches the elements underneath. |
 | `.clipTo` | Whether the floating element is clipped by its parent's clip region. |
 
 ### Attach modes
@@ -220,4 +220,4 @@ Higher z-index values draw on top. Clay has no automatic stacking groups, so res
 - Floating children do not affect parent sizing. A `Fit()` anchor will not grow to contain them.
 - `.zIndex` orders floating siblings. Tree position determines the order between a floating element and a non-floating element.
 - `.parentId` takes a hashed id from `CLAY_ID("name").id`.
-- Pointer input hits the topmost floating element by default. Set `.pointerCaptureMode = CLAY_POINTER_CAPTURE_MODE_PASSTHROUGH` for visual overlays that should let clicks through.
+- Pointer input hits the topmost floating element by default. Set `.pointerCaptureMode = CC_POINTER_CAPTURE_MODE_PASSTHROUGH` for visual overlays that should let clicks through.

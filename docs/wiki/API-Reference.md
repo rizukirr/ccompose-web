@@ -13,6 +13,7 @@ Names starting with `CC__` (two underscores) or ending in `_`, such as `CC_BOX_I
 - [Images](#images)
 - [Spacers and dividers](#spacers-and-dividers)
 - [Progress indicators](#progress-indicators)
+- [Text input](#text-input)
 - [Shadow](#shadow)
 - [Custom drawing](#custom-drawing)
 - [Interaction](#interaction)
@@ -115,9 +116,23 @@ Leaves with no id and no block. Safe to use in loops.
 | `CC_PROGRESS_INFINITE` | `-1.0f` | Pass as `value` for an animated, indeterminate indicator. | [Progress](./Progress.md#the-value) |
 | `CC_LinearProgressOpts`, `CC_CircularProgressOpts` | structs | Field structs for the two macros. | [Progress](./Progress.md) |
 | `CC_LinearProgress`, `CC_CircularProgress` | functions | What the macros call. | |
-| `TextInput` | `TextInput(const char *id, CC_TextEdit *edit, .sizing, .padding, .background, .border, .borderFocused, .textColor, .placeholderColor, .caretColor, .selectionColor, .cornerRadius, .fontId, .fontSize, .placeholder)` | Single-line text field, returns a `CC_TextInputEvent` bitmask. | [Text input](./Text-Input.md) |
-| `CC_TextEdit`, `CC_TextEditSet`, `CC_TextEditApply` | struct, functions | Editing state of a field and the pure edit operations. | [Text input](./Text-Input.md) |
-| `CC_TextInputFocused`, `CC_TextInputBlur` | functions | Query or drop keyboard focus. | [Text input](./Text-Input.md) |
+
+## Text input
+
+| Name | Form | What it does | Page |
+| --- | --- | --- | --- |
+| `TextInput` | `int TextInput(const char *id, CC_TextEdit *edit, .field = ...)` | Single-line text field. Returns a `CC_TextInputEvent` bitmask for this frame. Fields are `CC_TextInputOpts`. | [Text input](./Text-Input.md#textinput-options) |
+| `CC_TextInputOpts` | struct | `.sizing`, `.padding`, `.background`, `.border`, `.borderFocused`, `.textColor`, `.placeholderColor`, `.caretColor`, `.selectionColor`, `.cornerRadius` (`float`), `.fontId`, `.fontSize`, `.placeholder`. | [Text input](./Text-Input.md#textinput-options) |
+| `CC_TextInput` | `int (const char *id, CC_TextEdit *edit, CC_TextInputOpts opts)` | What `TextInput` calls. | |
+| `CC_TextInputEvent` | `CC_TEXT_INPUT_CHANGED` (1), `CC_TEXT_INPUT_SUBMITTED` (2), `CC_TEXT_INPUT_FOCUSED` (4), `CC_TEXT_INPUT_BLURRED` (8) | Bits in the `TextInput` return value. Test with `&`. | [Text input](./Text-Input.md#events) |
+| `CC_TextEdit` | `struct { char text[CC_TEXT_EDIT_CAP]; size_t len, cursor, max_len; bool all_selected; }` | Editing state of one field. You own it, zero-initialise it, and keep it across frames. | [Text input](./Text-Input.md#cc_textedit) |
+| `CC_TEXT_EDIT_CAP` | `256` | Bytes in `CC_TextEdit.text`, including the NUL. | [Text input](./Text-Input.md#cc_textedit) |
+| `CC_TextEditSet` | `void (CC_TextEdit *e, const char *s)` | Replace the content, cursor at the end, selection cleared. | [Text input](./Text-Input.md#cc_textedit) |
+| `CC_TextEditApply` | `bool (CC_TextEdit *e, CC_TextEditOp op, const char *text)` | Apply one edit without a window, for tests or custom key handling. Returns true when the content changed. | [Text input](./Text-Input.md#cc_texteditapply) |
+| `CC_TextEditOp` | `CC_EDIT_INSERT`, `CC_EDIT_BACKSPACE`, `CC_EDIT_DELETE`, `CC_EDIT_LEFT`, `CC_EDIT_RIGHT`, `CC_EDIT_HOME`, `CC_EDIT_END`, `CC_EDIT_SELECT_ALL` | Edits `CC_TextEditApply` understands. | [Text input](./Text-Input.md#cc_texteditapply) |
+| `CC_TextInputFocused` | `bool (const char *id)` | True while that field has keyboard focus. | [Text input](./Text-Input.md#focus-rules) |
+| `CC_TextInputFocus` | `void (const char *id)` | Give a field focus from code, for one that just appeared. | [Text input](./Text-Input.md#focus-rules) |
+| `CC_TextInputBlur` | `void (void)` | Drop focus from whichever field has it. | [Text input](./Text-Input.md#focus-rules) |
 
 ## Shadow
 
@@ -146,6 +161,8 @@ Leaves with no id and no block. Safe to use in loops.
 | `CC_Hovered` | `bool CC_Hovered("id")` | True while the pointer is over the element. Uses the previous frame's layout. | [Interaction](./Interaction.md#cc_hovered) |
 | `CC_Clicked` | `bool CC_Clicked("id")` | True on the one frame the left button goes down over the element. Always false headless. | [Interaction](./Interaction.md#cc_clicked) |
 | `CC_PointerOver` | `bool (CC_ElementId id)` | Clay's hit test, for ids built with `CC_IDI` or `CC_SID`. | [Interaction](./Interaction.md) |
+| `CC_ElementDataOf` | `CC_ElementData CC_ElementDataOf("id")` | The element's bounding box from the last finished layout, and `.found`. Same id rules as `CC_Hovered`. | [Interaction](./Interaction.md#reading-an-elements-position-and-size) |
+| `CC_GetElementData` | `CC_ElementData (CC_ElementId id)` | Same, for ids built with `CC_IDI` or `CC_SID`. | [Interaction](./Interaction.md#reading-an-elements-position-and-size) |
 | `CC_BUTTON_HOVER_ALPHA` | `0.85f` | Background alpha multiplier while a `Button` is hovered. Override with `-D` or a `#define` before the include. | [Interaction](./Interaction.md#custom-hover-and-pressed-colors) |
 | `CC_BUTTON_PRESS_ALPHA` | `0.70f` | Same, while pressed. | [Interaction](./Interaction.md#custom-hover-and-pressed-colors) |
 
@@ -177,6 +194,8 @@ Leaves with no id and no block. Safe to use in loops.
 | `Grow` | `Grow()` | Take the remaining space, shared with sibling `Grow()`s. | [Layout](./Layout.md#sizing) |
 | `Fixed` | `Fixed(n)` | Exactly `n` pixels. | [Layout](./Layout.md#sizing) |
 | `Percent` | `Percent(p)` | Fraction of the parent, `p` from 0.0 to 1.0. | [Layout](./Layout.md#sizing) |
+| `GrowMinMax` | `GrowMinMax(min, max)` | `Grow()` bounded to `[min, max]` pixels. `max` 0 is unbounded. | [Layout](./Layout.md#sizing) |
+| `FitMinMax` | `FitMinMax(min, max)` | `Fit()` bounded to `[min, max]` pixels. `max` 0 is unbounded. | [Layout](./Layout.md#sizing) |
 | `SizingAll` | `.sizing = SizingAll(Grow())` | Same sizing on both axes. | [Layout](./Layout.md#sizing) |
 | `SizingOnly` | `.sizing = SizingOnly(.width = Fixed(200))` | Set one axis by name. The other is `Fit()`. | [Layout](./Layout.md#sizing) |
 | `PadAll` | `PadAll(n)` | `n` on every side. | [Layout](./Layout.md#padding) |
@@ -254,6 +273,8 @@ Each is a `#define` onto the Clay type, so the two spellings are interchangeable
 | `CC_BoundingBox` | `Clay_BoundingBox` | `{x, y, width, height}`, passed to `CC_DrawFn` |
 | `CC_ElementId` | `Clay_ElementId` | Hashed element id |
 | `CC_ErrorData` | `Clay_ErrorData` | Error handler argument |
+| `CC_ElementData` | `Clay_ElementData` | `{boundingBox, found}`, from `CC_ElementDataOf` |
+| `CC_PointerCaptureMode` | `Clay_PointerCaptureMode` | `.floating.pointerCaptureMode` |
 | `CC_RenderCommand`, `CC_RenderCommandArray` | `Clay_RenderCommand`, `Clay_RenderCommandArray` | What `CC_End` returns |
 | `CC_RenderCommandArray_Get` | `Clay_RenderCommandArray_Get` | Index into the array |
 
@@ -268,6 +289,7 @@ Each is a `#define` onto the Clay type, so the two spellings are interchangeable
 | `CC_TEXT_WRAP_WORDS` *(default)*, `CC_TEXT_WRAP_NEWLINES`, `CC_TEXT_WRAP_NONE` | `Text` `.wrapMode` ([Text](./Text.md#wrapping)) |
 | `CC_TEXT_ALIGN_LEFT` *(default)*, `CC_TEXT_ALIGN_CENTER`, `CC_TEXT_ALIGN_RIGHT` | `Text` `.textAlignment` ([Text](./Text.md#alignment)) |
 | `CC_ATTACH_TO_*`, `CC_ATTACH_POINT_*` | `.floating` ([Floating](./Floating.md#fields)) |
+| `CC_POINTER_CAPTURE_MODE_CAPTURE` *(default)*, `CC_POINTER_CAPTURE_MODE_PASSTHROUGH` | `.floating.pointerCaptureMode`. Passthrough lets clicks reach what is under a floating element. |
 | `CC_RENDER_COMMAND_TYPE_CUSTOM` | `CC_RenderCommand.commandType` for `Draw`, `Shadow` and `CircularProgress` output |
 | `CC_TRANSITION_*`, `CC_EXIT_TRANSITION_ORDERING_*` | See [Transitions](#transitions) above |
 
@@ -281,4 +303,5 @@ Each is a `#define` onto the Clay type, so the two spellings are interchangeable
 | `CC_BUTTON_PRESS_ALPHA` | `0.70f` | Overridable |
 | `CC_SHADOW_TAG` | `-2` | Render tag on `Shadow` custom data |
 | `CC_SHADOW_POOL_SIZE` | `128` | Shadows per frame |
+| `CC_TEXT_EDIT_CAP` | `256` | Bytes in a `CC_TextEdit` buffer, including the NUL |
 | `CCOMPOSE_NO_BACKEND` | defined in headless builds | Test with `#ifdef` to guard raylib-only code. Set by the CMake target, don't define it yourself. |

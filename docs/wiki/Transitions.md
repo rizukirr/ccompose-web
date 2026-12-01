@@ -42,7 +42,7 @@ DefineTransition(name, duration,
 | `duration` | `float` | *(required)* | Animation duration in seconds |
 | `.handler` | `bool (*)(CC_TransitionArgs)` | `CC_EaseOut` | Easing function |
 | `.properties` | `CC_TransitionProperty` | auto-inferred | Bitmask of properties to animate |
-| `.interactionHandling` | `CC_TransitionInteraction` | disable during position | How clicks behave mid-transition |
+| `.interactionHandling` | `CC_TransitionInteraction` | `CC_TRANSITION_DISABLE_INTERACTIONS_WHILE_TRANSITIONING_POSITION` | Whether the element takes pointer input while it animates. The default ignores hover and clicks while it enters, exits, or moves. `CC_TRANSITION_ALLOW_INTERACTIONS_WHILE_TRANSITIONING_POSITION` keeps it clickable while entering and moving, and only ignores input while it exits. |
 | `.enter` | `CC_TransitionEffect` | `{}` | Effect applied when element appears |
 | `.exit` | `CC_TransitionEffect` | `{}` | Effect applied when element is removed |
 
@@ -78,11 +78,11 @@ For fine-grained control, set these directly. A zero-valued color is treated as 
 
 ### Trigger and ordering
 
-| Field | Type | Default | Side |
-| --- | --- | --- | --- |
-| `.enterTrigger` | `CC_TransitionEnterTrigger` | `CC_TRANSITION_ENTER_SKIP_ON_FIRST_PARENT_FRAME` | enter |
-| `.exitTrigger` | `CC_TransitionExitTrigger` | `CC_TRANSITION_EXIT_SKIP_WHEN_PARENT_EXITS` | exit |
-| `.siblingOrdering` | `CC_ExitTransitionOrdering` | `CC_EXIT_TRANSITION_ORDERING_UNDERNEATH_SIBLINGS` | exit |
+| Field | Type | Default | Other values | Side |
+| --- | --- | --- | --- | --- |
+| `.enterTrigger` | `CC_TransitionEnterTrigger` | `CC_TRANSITION_ENTER_SKIP_ON_FIRST_PARENT_FRAME`: no enter animation when the parent itself just appeared | `CC_TRANSITION_ENTER_TRIGGER_ON_FIRST_PARENT_FRAME`: animate in together with a parent that just appeared | enter |
+| `.exitTrigger` | `CC_TransitionExitTrigger` | `CC_TRANSITION_EXIT_SKIP_WHEN_PARENT_EXITS`: no exit animation when the parent is removed too | `CC_TRANSITION_EXIT_TRIGGER_WHEN_PARENT_EXITS`: animate out even when the parent is removed | exit |
+| `.siblingOrdering` | `CC_ExitTransitionOrdering` | `CC_EXIT_TRANSITION_ORDERING_UNDERNEATH_SIBLINGS`: the exiting element draws below its siblings | `CC_EXIT_TRANSITION_ORDERING_NATURAL_ORDER`: keeps its old position among siblings. `CC_EXIT_TRANSITION_ORDERING_ABOVE_SIBLINGS`: draws above them. | exit |
 
 ## Property bitmask
 

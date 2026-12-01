@@ -26,11 +26,11 @@ Each unique string remains in the intern pool for the process lifetime. Avoid pa
 
 ## Style fields
 
-Arguments map directly to `Clay_TextElementConfig`:
+Arguments map directly to `CC_TextElementConfig` (Clay's `Clay_TextElementConfig`):
 
 | Field | Notes |
 | --- | --- |
-| `.textColor` | `Clay_Color`, 0 to 255 per channel |
+| `.textColor` | `CC_Color`, 0 to 255 per channel |
 | `.fontId` | slot id from `CC_LoadFont` (default `0` = raylib default font, or whatever `CC_InitFont` set) |
 | `.fontSize` | integer pixel size (default: whatever `CC_InitFont` set, initially `16`) |
 | `.letterSpacing` | extra px between glyphs |

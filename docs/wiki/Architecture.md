@@ -61,16 +61,16 @@ expands (roughly) to:
 for (CC_Scope cc_scope_42_ = CC_OpenElement(
          CC_StrIntern("Root"),                           // interned CC_String
          CC_TOP_TO_BOTTOM,
-         (Clay_ElementDeclaration){
-             .backgroundColor = (Clay_Color){18,18,20,255},
+         (CC_ElementDeclaration){
+             .backgroundColor = (CC_Color){18,18,20,255},
          });
      cc_scope_42_.active;
      CC_CloseScope(&cc_scope_42_)) {
     Clay__OpenTextElement(
         CC_StrIntern("hi"),
-        (Clay_TextElementConfig){
+        (CC_TextElementConfig){
             .fontSize = 14,
-            .textColor = (Clay_Color){255,255,255,255},
+            .textColor = (CC_Color){255,255,255,255},
         });
 }
 ```
@@ -97,7 +97,7 @@ your UI code
   └─ Column/Row/Box/Button/Text macros → Clay__OpenElement/Configure/Close
 
 CC_End()
-  ├─ Clay_EndLayout(GetFrameTime())      → Clay_RenderCommandArray
+  ├─ Clay_EndLayout(GetFrameTime())      → CC_RenderCommandArray
   └─ (raylib)
        ├─ BeginDrawing
        ├─ ClearBackground
