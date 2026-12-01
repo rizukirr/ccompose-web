@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict'
 import {mkdtemp, mkdir, writeFile, rm} from 'node:fs/promises'
+import {tmpdir} from 'node:os'
 import path from 'node:path'
 import {test} from 'node:test'
 import {checkSite, decodeAttribute, localTarget} from '../scripts/check-site.mjs'
@@ -22,7 +23,7 @@ test('URL resolution preserves fragments, ignores queries and excludes external 
 })
 
 async function fixture(t, html, basePath = '/project/') {
-  const directory = await mkdtemp('/tmp/opencode/ccompose-site-check-')
+  const directory = await mkdtemp(path.join(tmpdir(), 'ccompose-site-check-'))
   t.after(() => rm(directory, {recursive: true, force: true}))
   await mkdir(path.join(directory, 'docs/start'), {recursive: true})
   await mkdir(path.join(directory, 'assets'), {recursive: true})
@@ -64,7 +65,7 @@ for (const [name, html, expected] of [
 }
 
 test('checks every manifest route and the homepage', async t => {
-  const directory = await mkdtemp('/tmp/opencode/ccompose-site-check-')
+  const directory = await mkdtemp(path.join(tmpdir(), 'ccompose-site-check-'))
   t.after(() => rm(directory, {recursive: true, force: true}))
   const {errors} = await checkSite(directory, '/', {pages: [{route: '/docs/absent/'}]})
   assert.deepEqual(errors, ['Missing required HTML route: /', 'Missing required HTML route: /docs/absent/'])
