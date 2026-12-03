@@ -22,6 +22,7 @@ Names starting with `CC__` (two underscores) or ending in `_`, such as `CC_BOX_I
 | [Sizing, padding and alignment sugar](./api/sizing-padding-and-alignment-sugar.md) | `Fit`, `Grow`, `Fixed`, `Percent`, padding and child alignment helpers. |
 | [Color, border and radius sugar](./api/color-border-and-radius-sugar.md) | `Color`, `ColorHex`, border width and corner radius helpers. |
 | [Transitions](./api/transitions.md) | `DefineTransition`, effects, easings and transition enums. |
+| [Tasks](./api/tasks.md) | `CC_Spawn`, progress, cancel and the `done` callback for work off the UI thread. |
 | [Element ids and strings](./api/element-ids-and-strings.md) | `CC_IDI`, `CC_SID`, `CLAY_ID` and `CC_StrIntern`. |
 | [Type aliases](./api/type-aliases.md) | Every `CC_` type and the Clay type it maps to. |
 | [Enum value aliases](./api/enum-value-aliases.md) | Every `CC_` enum value and the field it belongs to. |
