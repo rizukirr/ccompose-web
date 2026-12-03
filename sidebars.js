@@ -27,6 +27,7 @@ export default {
         'api/sizing-padding-and-alignment-sugar',
         'api/color-border-and-radius-sugar',
         'api/transitions',
+        'api/tasks',
         'api/element-ids-and-strings',
         'api/type-aliases',
         'api/enum-value-aliases',
