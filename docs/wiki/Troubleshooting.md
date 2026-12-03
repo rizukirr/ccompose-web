@@ -195,7 +195,7 @@ MSVC and older GCC versions may not accept `23` even with a recent ccompose.
 
 ## Still stuck?
 
-- Read the API comments in `include/ccompose.h`.
+- Read the API comments in the module headers under `include/ccompose/`.
 - Use `tests/smoke_test.c` as a minimal headless program.
 - Use `examples/demo.c` as an interactive raylib example.
 - File an issue in the [ccompose repository](https://github.com/rizukirr/ccompose) with a minimal reproducer.

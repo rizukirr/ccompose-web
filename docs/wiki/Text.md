@@ -80,7 +80,7 @@ This means `.fontId = 0` is treated the same as omitting `.fontId` entirely.
 
 ### Default font size
 
-An omitted or zero `.fontSize` uses `CC_GetGlobalFontSize()`. Its initial value is `CC_DEFAULT_FONT_SIZE` (`16`), defined in `include/ccompose.h`. Change the default with `CC_InitFont`, or set `.fontSize` on an individual call.
+An omitted or zero `.fontSize` uses `CC_GetGlobalFontSize()`. Its initial value is `CC_DEFAULT_FONT_SIZE` (`16`), defined in `include/ccompose/text.h`. Change the default with `CC_InitFont`, or set `.fontSize` on an individual call.
 
 ## Wrapping
 
