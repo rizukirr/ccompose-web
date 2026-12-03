@@ -16,14 +16,14 @@
       "route": "/docs/Architecture/",
       "originalHash": "8b94150f69029a667d1b532048fd15816779c493848067b20373e8a7c9673f44",
       "codeHashes": [
-        "92616688d980f3580ef866bca67d6666672be2bc3bed319875f64c1b98931120",
+        "4e2744ae6e48316decc75fe92088bc7ff1d5906652ea75e71f6278a7be9c0780",
         "95cc66eeb0dfb68945a246611e6faa01d0430957ae82bbc0f573a2a486fed9cb",
         "4f5ad85b6899580fbc37eb00e7cc33e8cc29e5a61517fddabf8553fed1e9aa9d",
         "76f66e55da8b55a59bae95babb460b5e4736f9f02a6b9589260aa89c920ab9ab",
         "18e1139c22ad7e8f76dfb6de72087e8679e6793461a5f832c2b06d76957acdb3",
         "3cc96fff87a55169f736011b8f1fd99368ad1e2c2b7548a3df08cedec269cb84"
       ],
-      "importedHash": "02b6c8f32a2f5ad68a6766806f47f9a53168bc3c439c5237a21671db032df16a"
+      "importedHash": "46735769e53d069420c9ec0ed24361a2d1e4452994538615b4002ef7d167897e"
     },
     {
       "filename": "Building.md",
@@ -116,9 +116,9 @@
         "4165c813ecebba888a2921fcb2c04a6d8f182b99ddbafd985c7185c3c5d202a0",
         "1bff23a215eec1e1ecbc8bf9d6bc3d5d6f7039b91524c9eea7f3a4e93e91bfdd",
         "d37ee31de8cf041e2d826627ad74e0a3a58f48065909039cb196ca6191103944",
-        "f4bab9d426312c4c00065dcad8359ca70a6ba6bbbbf0c04342ba734223a9b4f2"
+        "9bc5f9285b4e8cb63b60ae271e1f875bc9ff858c6e44c7a057210874446ceda9"
       ],
-      "importedHash": "034189efca4953f57bee2b84d2b7400b27dfe1948ce55114cdbbefab22752ae1"
+      "importedHash": "14f70c6a59112f4e68dffeef896b7da313a0d00738e919725cb0797201cee65a"
     },
     {
       "filename": "Home.md",
@@ -143,7 +143,7 @@
         "0a669a2dc7ac7fe55d7b7b2b2532bd21ed66008b2e026ff0dadc92e05a351716",
         "505526659cf99f5c3d9d4f020b52c1d5c182a3444a69d48a9c45c4d57ad77940"
       ],
-      "importedHash": "24e45148f0968d13b992f51631398a83d815199508e74a7c2535bcd1cf510421"
+      "importedHash": "a1b9719bd43a357f3d2c8f949db2b679bafe8968517bd2feaf1cedcf5b7d7fd0"
     },
     {
       "filename": "Interaction.md",
@@ -300,7 +300,7 @@
         "c0564e1601d494462b14e32c71d5c861da5015de43d27b991c10fe34a7ddc5e2",
         "0cdb10fa7c87e726b4408f60a0d55e73db262c4dfc1695920ba6e5e1413393f6"
       ],
-      "importedHash": "c79d771e574a1c1cfe6c662f151b413a095d22dbdee4164a1914236a635c4630"
+      "importedHash": "53a09675b37c253d8faef41ae3c922a71ed87a7c7dd6be3fec89653e140955d6"
     },
     {
       "filename": "Transitions.md",
@@ -338,7 +338,7 @@
         "4036d3ce30b7173d18f898d4894399649a93ea8674023d65ab529dbb85b5b38a",
         "fcde960d27219ac98aa879fb4b813043b007e4ff641478225f176cf9b97dcc89"
       ],
-      "importedHash": "4ec5834fc8845e871f584c412925b93421f3df609b08e106e5199b5340cb2273"
+      "importedHash": "87604fc47bf3a1041fc204d81b15dc51d1e998b49d60935a4bec3735d123d6d1"
     },
     {
       "filename": "Web.md",

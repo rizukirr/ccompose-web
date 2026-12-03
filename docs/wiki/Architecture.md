@@ -12,7 +12,7 @@ The `ccompose` library statically links three layers:
 ├──────────────────────────────────────────┤
 │ ccompose macros & lifecycle               │
 │  (Column, Row, Box, Button, Text, CC_*)   │
-│   include/ccompose.h + src/ccompose.c     │
+│   include/ccompose/*.h + src/*.c          │
 ├──────────────────────────────────────────┤
 │ Clay (layout engine, vendored)            │
 │   include/clay.h, external/clay/          │
@@ -30,7 +30,28 @@ Treat `include/clay.h` and `external/clay/` as read-only vendor code. Upgrades s
 
 ### ccompose core
 
-The core wraps Clay's element-open, configure, and close calls in C block macros. The public API lives in `include/ccompose.h`, with its implementation in `src/ccompose.c`.
+The core wraps Clay's element-open, configure, and close calls in C block macros. `include/ccompose.h` is the umbrella header apps include. Each module has its own public header in `include/ccompose/` and its own source file in `src/`:
+
+| Module | Header | Source | Covers |
+| --- | --- | --- | --- |
+| types | `ccompose/types.h` | `intern.c` | `CC_*` aliases of Clay types, `CC_StrIntern`, element ids |
+| sugar | `ccompose/sugar.h` | | `Grow()`, `PadAll()`, `Color()` and the other shorthands |
+| core | `ccompose/core.h` | `core.c` | `CC_Init`, `CC_Begin`, `CC_End`, window settings, `CC_RUN_LOOP` |
+| text | `ccompose/text.h` | `font.c` | Fonts, global text style, `Text()` |
+| element | `ccompose/element.h` | `element.c` | `Column`, `Row`, `Box`, `Element`, Box layers |
+| leaf | `ccompose/leaf.h` | `leaf.c` | Spacers and dividers |
+| draw | `ccompose/draw.h` | `draw.c` | `Draw` callbacks and the draw slot pool |
+| shadow | `ccompose/shadow.h` | `shadow.c` | `Shadow()` |
+| progress | `ccompose/progress.h` | `progress.c` | `LinearProgress`, `CircularProgress` |
+| text_input | `ccompose/text_input.h` | `text_input.c` | `TextInput` and `CC_TextEdit` |
+| image | `ccompose/image.h` | `image.c` | `CC_LoadImage`, `Image()` |
+| button | `ccompose/button.h` | `button.c` | `Button`, `CC_Hovered`, `CC_Clicked` |
+| scroll | `ccompose/scroll.h` | `scroll.c` | `CC_ScrollUpdate` |
+| transition | `ccompose/transition.h` | `easing.c` | `DefineTransition` and the easing functions |
+
+`src/clay_impl.c` defines `CLAY_IMPLEMENTATION`, includes the raylib renderer and holds the backend glue that calls it. `src/internal.h` declares the `cc__*` state the modules share. It is private and is not installed.
+
+Each module header includes what it needs, so `#include "ccompose/text_input.h"` works on its own. Apps normally include `ccompose.h`.
 
 ### raylib backend
 
@@ -40,7 +61,7 @@ When you build with `-DCCOMPOSE_BACKEND_RAYLIB=OFF`:
 
 - The raylib headers are not added to the public include path.
 - `CCOMPOSE_NO_BACKEND` is defined on the library target (propagates to consumers).
-- The whole raylib block in `src/ccompose.c` is `#ifdef`'d out.
+- The raylib code in each `src/*.c` file is `#ifdef`'d out.
 - raylib is not linked.
 
 See [Headless mode](./Headless-Mode.md) for the runtime implications.
@@ -141,7 +162,7 @@ The font table uses `CC_MAX_FONTS` (16) slots, with raylib's default font in slo
 
 Load a font with `CC_LoadFont`, then select it with `CC_InitFont(fontId, base_size)`. `Text` uses that id when `.fontId` is zero and that size when `.fontSize` is zero. `CC_InitFont` uses the same implementation in both backends, with a backend-specific bounds check.
 
-`CC_SetGlobalFontColor` and `CC_GetGlobalFontColor` manage the default text color, initially `ColorHex(0xFFFFFF)`. `Text` uses it when `.textColor` is omitted. The font id, size, and color live in file-scope statics in `src/ccompose.c` and have no per-frame allocation cost.
+`CC_SetGlobalFontColor` and `CC_GetGlobalFontColor` manage the default text color, initially `ColorHex(0xFFFFFF)`. `Text` uses it when `.textColor` is omitted. The font id, size, and color live in `src/font.c` and have no per-frame allocation cost.
 
 ## Build targets
 
@@ -152,7 +173,7 @@ From `CMakeLists.txt`:
 | `ccompose` | Main static library (with or without raylib backend depending on `CCOMPOSE_BACKEND_RAYLIB`). |
 | `ccompose::ccompose` | Alias of `ccompose` for subdirectory consumers. |
 | `ccompose_demo` | Example binary, only built when `CCOMPOSE_BUILD_EXAMPLES` and the raylib backend are both on. |
-| `ccompose_headless` | Separate static library that always builds `src/ccompose.c` with `-DCCOMPOSE_NO_BACKEND`. Only used by the smoke test, so headless tests run regardless of the main target's backend config. |
+| `ccompose_headless` | Separate static library that always builds the same `src/*.c` files with `-DCCOMPOSE_NO_BACKEND`. Only used by the smoke test, so headless tests run regardless of the main target's backend config. |
 | `ccompose_smoke_test` | Registered with CTest, links against `ccompose_headless`. |
 
 The split between `ccompose` and `ccompose_headless` means:
@@ -163,7 +184,7 @@ The split between `ccompose` and `ccompose_headless` means:
 
 ## Warning discipline
 
-The Clay and raylib renderer translation units build with `-w` to suppress vendor warnings. Downstream targets can enable their own warning flags. This also suppresses pedantic warnings from `src/ccompose.c` in normal builds.
+The Clay and raylib renderer translation units build with `-w` to suppress vendor warnings. Downstream targets can enable their own warning flags. This also suppresses pedantic warnings from the `src/*.c` files in normal builds.
 
 ## Low-level escape hatches
 

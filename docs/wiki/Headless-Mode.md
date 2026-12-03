@@ -15,7 +15,7 @@ This configuration:
 - skips the `ccompose_demo` executable
 - does not link against `raylib`
 
-The headless library uses `src/ccompose.c` with the backend code excluded by preprocessor guards.
+The headless library builds the same `src/*.c` files with the backend code excluded by preprocessor guards.
 
 The project also builds a separate `ccompose_headless` static library when the raylib backend is enabled. Link tests to that target to keep them headless regardless of the main build configuration.
 
@@ -129,11 +129,8 @@ Use `tests/smoke_test.c` as a headless example. Register a test in `CMakeLists.t
 if(CCOMPOSE_BUILD_TESTS)
     enable_testing()
 
-    add_library(ccompose_headless STATIC src/ccompose.c)
-    target_compile_features(ccompose_headless PUBLIC c_std_${CCOMPOSE_C_STANDARD})
-    target_include_directories(ccompose_headless PUBLIC
-        $<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}/include>)
-    target_compile_definitions(ccompose_headless PUBLIC CCOMPOSE_NO_BACKEND)
+    # Builds every src/*.c file with CCOMPOSE_NO_BACKEND defined.
+    ccompose_define_library(ccompose_headless HEADLESS)
 
     add_executable(my_test tests/my_test.c)
     target_link_libraries(my_test PRIVATE ccompose_headless)

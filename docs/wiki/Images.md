@@ -132,7 +132,7 @@ An all-zero `.backgroundColor` uses white as the tint. For a black tint, use `Co
 
 `ImgFill`, `ImgFit`, and `ImgCrop` call `CC_AcquireImageRef()` to acquire references from a 128-entry per-frame pool. The pool resets at `CC_Begin()`, and each pointer remains valid through `CC_End()`. This keeps the reference alive after the containing `Row`, `Column`, or `Box` block closes.
 
-Calls beyond the 128th return `NULL`, and `Image()` draws nothing for those calls. Increase `CC_IMAGE_REF_POOL_SIZE` in `src/ccompose.c` if you need more entries.
+Calls beyond the 128th return `NULL`, and `Image()` draws nothing for those calls. Increase `CC_IMAGE_REF_POOL_SIZE` in `src/image.c` if you need more entries.
 
 To manage the reference lifetime yourself, create a `CC_ImageRef` and pass its address:
 
