@@ -92,6 +92,75 @@ static void paint_gauge(CC_BoundingBox bb, void *user) {
 
 When a callback does call raylib, `CC_ToRaylibColor(c)` converts a `CC_Color` to raylib's `Color`, clamping and rounding each channel. It exists only with the raylib backend, and the four helpers do nothing in headless builds.
 
+## Drawing with a shader
+
+A callback can paint a fragment shader into its box. `examples/shader.c` in the ccompose repository is a complete, runnable version of this section: an animated plasma that follows the box and glows under the mouse, with text laid on top.
+
+```c
+typedef struct {
+    Shader shader;
+    int size_loc, time_loc, mouse_loc;
+    Texture2D white;                                     // 1x1 white texture
+} ShaderState;
+
+static void paint_shader(CC_BoundingBox bb, void *user) {
+    ShaderState *s = user;
+    float size[2] = { bb.width, bb.height };
+    float time = (float)CC_Time();
+    Vector2 m = GetMousePosition();
+    float mouse[2] = { m.x - bb.x, m.y - bb.y };         // box pixels
+
+    SetShaderValue(s->shader, s->size_loc, size, SHADER_UNIFORM_VEC2);
+    SetShaderValue(s->shader, s->time_loc, &time, SHADER_UNIFORM_FLOAT);
+    SetShaderValue(s->shader, s->mouse_loc, mouse, SHADER_UNIFORM_VEC2);
+
+    BeginShaderMode(s->shader);
+    DrawTexturePro(s->white, (Rectangle){ 0, 0, 1, 1 },
+                   (Rectangle){ bb.x, bb.y, bb.width, bb.height },
+                   (Vector2){ 0, 0 }, 0.0f, WHITE);
+    EndShaderMode();
+}
+
+static ShaderState state;
+
+static void frame(void) {
+    CC_Begin();
+    CC_RequestFrames(0);                                 // it animates every frame
+    Draw("Canvas", paint_shader, &state,
+         .layout = { .sizing = { Grow(), Grow() } }) {
+        Text("Children draw on top of the shader");
+    }
+    CC_End();
+}
+
+int main(void) {
+    CC_Init();
+    state.shader    = LoadShaderFromMemory(NULL, FRAGMENT_SOURCE);
+    state.size_loc  = GetShaderLocation(state.shader, "uSize");
+    state.time_loc  = GetShaderLocation(state.shader, "uTime");
+    state.mouse_loc = GetShaderLocation(state.shader, "uMouse");
+    Image pixel = GenImageColor(1, 1, WHITE);
+    state.white = LoadTextureFromImage(pixel);
+    UnloadImage(pixel);
+
+    CC_RUN_LOOP(frame);
+
+    UnloadTexture(state.white);                          // before CC_Shutdown
+    UnloadShader(state.shader);
+    CC_Shutdown();
+}
+```
+
+`FRAGMENT_SOURCE` reads `fragTexCoord`, which runs from `0,0` at the box's top left to `1,1` at its bottom right, and multiplies it by `uSize` to work in box pixels. The example shows the GLSL for desktop (`#version 330`) and for the web (`#version 100`).
+
+Five rules make this work:
+
+- **Lifetime.** A shader and a texture are GPU objects, so they need the GL context that `CC_Init` creates. Load them after `CC_Init` and unload them before `CC_Shutdown`, which closes the window and the context with it.
+- **Size.** The callback receives the box every frame, so a texture stretched over `bb` in shader mode always fills it, whatever size the layout gives. Pass the size as a uniform. Nothing needs resizing.
+- **Where the callback runs.** ccompose calls it from `CC_End`, between raylib's `BeginDrawing` and `EndDrawing`, with a scissor set to the box. `BeginShaderMode` and `EndShaderMode` are safe there. Never call `BeginDrawing` again. A shader that needs several passes renders into a `RenderTexture2D` first, but `BeginTextureMode` keeps the box's scissor and would clip that pass, so do those passes before `CC_Begin`. Recreate the render texture when the box changes size, and draw it with `DrawTextureRec` with a negative source height, because render textures are stored upside down.
+- **Drawing the box.** Draw a 1x1 white texture stretched over the box, not a rectangle. raylib draws shapes from a one-pixel region of its default font texture, so a rectangle's `fragTexCoord` barely changes across it and the shader comes out flat. Avoid `gl_FragCoord` too, which is flipped and scaled on high DPI screens.
+- **Animation.** ccompose idles between frames, so a shader that changes over time calls `CC_RequestFrames(0)` every frame it runs. Time comes from `CC_Time()`, and `GetMousePosition()` is in the same pixels as `bb`.
+
 ## Passing state
 
 Use `user` to pass colors, animation state, texture pointers, or other data to the callback. Keep that data valid through `CC_End()`, when `Clay_EndLayout` invokes the callback.
