@@ -9,7 +9,7 @@
       "route": "/docs/API-Reference/",
       "originalHash": "5dbb8ffb88f25ca329b5bff377da3fbc9465d476738581fe7c5c222245f73450",
       "codeHashes": [],
-      "importedHash": "80c3e590273d4059561a6db1dfb84b6f7b904c94d4b2be0655837adeb02daeb2"
+      "importedHash": "68d589c512e0b22dee943fb59f97795842bd9389259e94b0b6bd93b32503da17"
     },
     {
       "filename": "Architecture.md",
@@ -119,7 +119,7 @@
         "d37ee31de8cf041e2d826627ad74e0a3a58f48065909039cb196ca6191103944",
         "9bc5f9285b4e8cb63b60ae271e1f875bc9ff858c6e44c7a057210874446ceda9"
       ],
-      "importedHash": "2770e32ba02d3e32e2f4085d6399b1de656e9b53d6393c0f336ec0bf40a15846"
+      "importedHash": "4cc1c50b92c50dd10f95fb695383164f7a1a000de0afc44643fb34dad95f866f"
     },
     {
       "filename": "Home.md",

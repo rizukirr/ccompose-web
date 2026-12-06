@@ -19,6 +19,7 @@ export default {
         'api/toggle-and-segmented',
         'api/stepper',
         'api/popup-and-dropdown',
+        'api/toast',
         'api/images',
         'api/spacers-and-dividers',
         'api/progress-indicators',
