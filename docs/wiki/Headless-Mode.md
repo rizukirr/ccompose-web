@@ -39,6 +39,12 @@ The project also builds a separate `ccompose_headless` static library when the r
 | `LinearProgress` | lays out a track and fill, infinite mode animates off `GetTime()` | works: same layout and rectangle commands, clock fixed at `0` so an infinite bar shows only its track |
 | `CircularProgress` | paints a ring with raylib | reserves its `.sizing` box, draws nothing |
 | `CC_SetViewport` | overridden by `CC_Begin` from window size | used: drives Clay's layout dimensions |
+| `CC_Time` / `CC_FrameTime` | read raylib's `GetTime()` / `GetFrameTime()` | `CC_Time` reads the system clock, `CC_FrameTime` measures between `CC_Begin` calls |
+| `CC_RequestFrames` | keeps the window drawing instead of waiting for input | accepted, no effect: there is no window to wait on |
+| `CC_Screenshot` | saves the last frame to a file | always returns `false` |
+| `CC_KeyDown`, `CC_MouseDown` and the other [input](./api/input.md) queries | read raylib's keyboard and mouse | always `false` or `{0, 0}` |
+| `CC_FillRect` and the other [drawing helpers](./Custom-Drawing.md#drawing-helpers) | draw with raylib | do nothing |
+| `Toggle`, `Segmented` | lay out and read Clay's pointer state | same layout, driven by `Clay_SetPointerState` |
 
 `CC_Running()` always returns `true` in headless mode. Run a bounded loop or a single frame.
 

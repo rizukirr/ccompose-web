@@ -15,7 +15,7 @@ The first argument is an id of type `const char *`. `CC_StrIntern` copies it int
 
 The remaining arguments are designated initializers on `Clay_ElementDeclaration`. Every Clay field is available.
 
-Ids hash by content. Two calls with the same string refer to the same element. Inside loops, generate a unique id per iteration with `snprintf`, or use `CC_IDI("row", i)` with raw `CLAY({ ... })` blocks for indexed hashing.
+Ids hash by content. Two calls with the same string refer to the same element. Inside loops, give each iteration its own id with `CC_IdI("row", i)` or `CC_IdF("row-%d", i)`. See [ID guidance](#id-guidance).
 
 ## Column
 
@@ -234,16 +234,16 @@ Use stable, non-empty ids for elements that need:
 
 Use `""` for containers that need only layout. Clay generates an internal id and produces the same visual result.
 
-For runtime ids, format a string with `snprintf` and pass it to the macro:
+For ids built at runtime, use `CC_IdI(label, index)` for an indexed id, or `CC_IdF` to format one like `printf`. ccompose interns the result, so there is no buffer to manage, and the same call works for the element and for its hover or click query:
 
 ```c
 for (int i = 0; i < count; ++i) {
-    char id[24];
-    snprintf(id, sizeof id, "row-%d", i);
-    Column(id, .layout = { ... }) { /* ... */ }
+    if (CC_Clicked(CC_IdI("row", i))) pick(i);
+    Button(CC_IdI("row", i), .layout = { ... }) { /* ... */ }
 }
+Column(CC_IdF("day.%d.%d", week, day)) { /* ... */ }
 ```
 
-To hash a `(label, index)` pair, use `CC_IDI("row", i)` with raw `CLAY({ ... })` blocks.
+Every distinct id is kept until `CC_Shutdown()`, so build ids from a bounded set such as indices or keys, not from values that change every frame. `CC_IdI("row", i)` is the string `"row[i]"`, so it does not match `CC_IDI("row", i)`, which hashes the pair for raw `CLAY({ ... })` blocks.
 
 For gaps and separators, use the anonymous leaf macros in [Spacer and divider](./Spacer-and-Divider.md). Reusing a named id such as `"Spacer"` across components causes a duplicate-id error.

@@ -18,6 +18,7 @@ static Texture2D logo;                               // raylib-only code
 | Name | Value | Meaning |
 | --- | --- | --- |
 | `CC_DEFAULT_FONT_SIZE` | `16` | Starting global font size |
+| `CC_FONT_MAX_ATLAS_SIZE` | `128` | Largest size, in pixels, a font's atlas is rebuilt at for large text |
 | `CC_PROGRESS_INFINITE` | `-1.0f` | Indeterminate progress value |
 | `CC_BUTTON_HOVER_ALPHA` | `0.85f` | Overridable, see [Interaction](./interaction.md) |
 | `CC_BUTTON_PRESS_ALPHA` | `0.70f` | Overridable |

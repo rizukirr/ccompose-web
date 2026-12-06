@@ -1,6 +1,6 @@
 # Custom drawing
 
-Use `Draw`, `DrawRow`, or `DrawColumn` to paint custom content inside a rectangle positioned by Clay. Your callback can draw gradients, charts, vector paths, or other content through raylib.
+Use `Draw`, `DrawRow`, or `DrawColumn` to paint custom content inside a rectangle positioned by Clay. Your callback can draw shapes with ccompose's [drawing helpers](#drawing-helpers), or anything else, such as gradients, textures or shaders, through raylib.
 
 ## The shape
 
@@ -36,10 +36,8 @@ typedef void (*CC_DrawFn)(CC_BoundingBox bb, void *user);
 ```c
 static void paint_progress(CC_BoundingBox bb, void *user) {
     float *pct = (float *)user;         // 0.0 .. 1.0
-    DrawRectangle((int)bb.x, (int)bb.y,
-                  (int)(bb.width * (*pct)),
-                  (int)bb.height,
-                  (Color){ 80, 180, 255, 255 });
+    CC_FillRect((CC_BoundingBox){ bb.x, bb.y, bb.width * (*pct), bb.height },
+                Color(80, 180, 255, 255));
 }
 
 static float progress = 0.42f;
@@ -70,6 +68,29 @@ Draw("canvas", paint_fn, &state, .layout = {...}) {
 ```
 
 Both forms use the container macros' single-iteration `for` loop. Follow the [container control-flow rules](./Containers.md#control-flow-caveats): avoid `break` and use braces around conditional container blocks.
+
+## Drawing helpers
+
+Simple shapes need no raylib calls and no colour conversion. These take a `CC_Color` and draw at once, so call them inside a callback:
+
+| Helper | What it draws |
+| --- | --- |
+| `CC_FillRect(bb, color)` | A filled rectangle. |
+| `CC_FillRoundedRect(bb, radius, color)` | A filled rectangle with each corner's own radius, such as `RadiusTopBottom(8, 0)`. Each radius is clamped to half the shorter side. |
+| `CC_FillArc(center, inner_radius, outer_radius, start_deg, end_deg, color)` | A ring segment. Angles are in degrees, `0` points right and positive turns clockwise on screen. An `inner_radius` of `0` gives a pie slice. |
+| `CC_StrokeLine(from, to, thickness, color)` | A line. |
+
+```c
+static void paint_gauge(CC_BoundingBox bb, void *user) {
+    float value = *(float *)user;                        // 0 .. 1
+    CC_Vector2 c = { bb.x + bb.width / 2, bb.y + bb.height };
+    float r = bb.height;
+    CC_FillArc(c, r * 0.7f, r, 180, 360, Color(60, 60, 70, 255));
+    CC_FillArc(c, r * 0.7f, r, 180, 180 + 180 * value, Color(80, 180, 255, 255));
+}
+```
+
+When a callback does call raylib, `CC_ToRaylibColor(c)` converts a `CC_Color` to raylib's `Color`, clamping and rounding each channel. It exists only with the raylib backend, and the four helpers do nothing in headless builds.
 
 ## Passing state
 
@@ -138,6 +159,7 @@ The returned pointer is valid until the next `CC_Begin()`. Don't hold onto it ac
 ## Gotchas
 
 - In headless builds (`-DCCOMPOSE_BACKEND_RAYLIB=OFF`), the macros still declare layout elements, but callbacks never run and `CC_AcquireDrawSlot` returns `NULL`.
+- A callback that animates, such as one that reads `CC_Time()`, must call `CC_RequestFrames`, because ccompose idles between frames. See [Redrawing only when needed](./Lifecycle.md#redrawing-only-when-needed).
 - Callbacks follow Clay's render command order. Avoid relying on draw order across unrelated branches.
 - A callback can draw outside `bb`. Set `.clip` on the element or an ancestor to hide overflow. See [Scroll and clip](./Scroll.md).
 - The renderer also supports Clay's vendored 3D-model demo. ccompose identifies its own slots with `_tag = -1`. Leave `_tag` to ccompose.

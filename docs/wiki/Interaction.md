@@ -67,7 +67,7 @@ Box("Ping",
     .cornerRadius    = RadiusAll(6)) { }
 ```
 
-Use the same string content for the element and its hover or click query. For loop-generated ids, format a buffer with `snprintf`. To use indexed hashing directly, combine `CC_IDI("row", i)` with `CC_PointerOver`.
+Use the same string content for the element and its hover or click query. For loop-generated ids, pass `CC_IdI("row", i)` or `CC_IdF("row-%d", i)` to both the element and the query. ccompose interns them, so there is no buffer to keep.
 
 ## `CC_Clicked`
 
@@ -231,7 +231,7 @@ if (menu_open && btn.found) {
 }
 ```
 
-For ids built at runtime, use `CC_GetElementData(CC_IDI("row", i))` or `CC_GetElementData(CC_SID(s))`. It takes a `CC_ElementId` and returns the same struct.
+For ids built at runtime, use `CC_ElementDataOf(CC_IdI("row", i))`, or `CC_GetElementData(CC_IDI("row", i))` for an element made with raw `CLAY({ ... })`, or `CC_GetElementData(CC_SID(s))`. It takes a `CC_ElementId` and returns the same struct.
 
 The box comes from the last finished layout, so like hover and click it is one frame behind. Check `.found`, and expect an empty or stale box on the frame an element first appears or changes size. To anchor a popup that must track its anchor exactly, [attach it by id](./Floating.md#dropdown-attached-by-id) instead.
 
