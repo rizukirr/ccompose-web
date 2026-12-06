@@ -1,6 +1,6 @@
-# Popup and dropdown
+# Popup, dropdown and date picker
 
-`Popup` is a block that shows its children only while it is open, floating above the layout. `Dropdown` is a ready-made select built on it: it shows the chosen label and opens a list of every label below it. Declared in `ccompose/popup.h`.
+`Popup` is a block that shows its children only while it is open, floating above the layout. Two ready-made controls are built on it: `Dropdown` shows the chosen label and opens a list of every label below it, and `DatePicker` shows a date and opens a calendar of its month. Declared in `ccompose/popup.h`.
 
 ## Example
 
@@ -40,6 +40,21 @@ While the list is open, Up and Down move the highlight, Home and End jump to the
 
 The trigger's id is `id`, the list is the popup `CC_IdF("%s.popup", id)` and option `i` is `CC_IdI(id, i)`, for `CC_Hovered` and `CC_ElementDataOf`. An out-of-range `*selected` shows an empty label. Presses come from Clay's pointer state, so headless tests drive it with `Clay_SetPointerState`.
 
+## Date picker
+
+`DatePicker` shows `*date` as `YYYY-MM-DD`. A press opens a calendar of that month below it, and a press on a day sets `*date`, closes the calendar and makes `DatePicker` return true on that frame. The header's previous and next buttons show other months without changing `*date`.
+
+```c
+static CC_Date due = { 2026, 12, 6 };                // month 1 to 12
+
+if (DatePicker("due", &due)) save_due(due);
+DatePicker("start", &start, .cellSize = 28, .popupColor = ColorHex(0xF4F4F6));
+```
+
+While the calendar is open, Left and Right move the highlight a day, Up and Down a week, Page Up and Page Down a month, Enter picks the highlighted day and Escape closes it. The highlight starts at `*date`, and an invalid `*date` opens on the nearest valid date. Weeks start on Sunday, and month and weekday names are English. As with `Dropdown`, the keyboard cannot open the calendar.
+
+The calendar is the popup `CC_IdF("%s.popup", id)`, and its header buttons are `CC_IdF("%s.prev", id)` and `CC_IdF("%s.next", id)`. Day `d` is `CC_IdI(id, d)` and weekday `w`, `0` for Sunday, is `CC_IdI(CC_IdF("%s.wd", id), w)`.
+
 ## Reference
 
 | Name | Form | What it does |
@@ -52,6 +67,9 @@ The trigger's id is `id`, the list is the popup `CC_IdF("%s.popup", id)` and opt
 | `CC_OpenPopup` | `CC_Scope (CC_String id, CC_ElementDeclaration decl)` | Runtime hook behind `Popup`. Returns an inactive scope when the popup is closed or closes this frame. |
 | `Dropdown` | `bool Dropdown("id", const char *const *labels, int count, int *selected, .field = ...)` | A select. Sets `*selected` and returns true on the frame an option is picked. |
 | `CC_Dropdown` | `bool (const char *id, const char *const *labels, int count, int *selected, CC_DropdownOpts opts)` | Function behind `Dropdown`. |
+| `DatePicker` | `bool DatePicker("id", CC_Date *date, .field = ...)` | A date field with a calendar. Sets `*date` and returns true on the frame a day is picked. |
+| `CC_DatePicker` | `bool (const char *id, CC_Date *date, CC_DatePickerOpts opts)` | Function behind `DatePicker`. |
+| `CC_Date` | `struct { int year; int month; int day; }` | A calendar date. `month` is 1 to 12, `day` is 1 to the month's length. |
 
 ### `Dropdown` options
 
@@ -67,3 +85,21 @@ The trigger's id is `id`, the list is the popup `CC_IdF("%s.popup", id)` and opt
 | `.popupColor` | white, the list background |
 | `.highlightColor` | `.textColor` at 15% of its alpha |
 | `.highlightTextColor` | `.textColor` |
+
+### `DatePicker` options
+
+| Field | Default |
+| --- | --- |
+| `.sizing` | the trigger: width `Fit()`, height `Fixed(32)` |
+| `.fontId` | the global font |
+| `.fontSize` | the global font size |
+| `.padding` | `10`, the trigger's left and right |
+| `.cellSize` | `32`, the side of a day cell |
+| `.cornerRadius` | `6`, for the trigger, the calendar and the cells |
+| `.color` | transparent, the trigger background |
+| `.textColor` | the global font color |
+| `.popupColor` | white, the calendar background |
+| `.highlightColor` | `.textColor` at 15% of its alpha |
+| `.highlightTextColor` | `.textColor` |
+| `.selectedColor` | `.textColor` at 35% of its alpha |
+| `.selectedTextColor` | `.textColor` |

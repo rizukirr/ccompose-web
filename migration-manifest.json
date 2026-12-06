@@ -9,7 +9,7 @@
       "route": "/docs/API-Reference/",
       "originalHash": "5dbb8ffb88f25ca329b5bff377da3fbc9465d476738581fe7c5c222245f73450",
       "codeHashes": [],
-      "importedHash": "68d589c512e0b22dee943fb59f97795842bd9389259e94b0b6bd93b32503da17"
+      "importedHash": "6e8bf0d4eaf33d2e9c376d76d936a739adf9deb068e153a3f09fb7dda520c47c"
     },
     {
       "filename": "Architecture.md",
@@ -95,7 +95,7 @@
         "f539d6ebd68a3db69a65ab727e1701a6c1e2fe218530ea4683ee701ec63c1f1a",
         "2b178fe6184e1da62d8b7aa381574135ea77938e03e3894d7691a3f38344df04"
       ],
-      "importedHash": "2a1cf325ad0c7e6f09ef2e0e37f4265b7a595dee65cf878dea8dc9d584d977e0"
+      "importedHash": "b4b4b1b8812b65e376e52adc4a5e37018b722950ec5e7b9b697bb7858be9e7d4"
     },
     {
       "filename": "Getting-Started.md",
@@ -119,7 +119,7 @@
         "d37ee31de8cf041e2d826627ad74e0a3a58f48065909039cb196ca6191103944",
         "9bc5f9285b4e8cb63b60ae271e1f875bc9ff858c6e44c7a057210874446ceda9"
       ],
-      "importedHash": "4cc1c50b92c50dd10f95fb695383164f7a1a000de0afc44643fb34dad95f866f"
+      "importedHash": "d404b2dcb31b69250a6dfb4900dfeb5f7b7ef51d2f256090dec22542b355bc89"
     },
     {
       "filename": "Home.md",

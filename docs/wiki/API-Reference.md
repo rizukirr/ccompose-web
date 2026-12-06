@@ -13,7 +13,7 @@ Names starting with `CC__` (two underscores) or ending in `_`, such as `CC_BOX_I
 | [Text input](./api/text-input.md) | `TextInput`, its options, events, focus and the `CC_TextEdit` state. |
 | [Toggle and segmented](./api/toggle-and-segmented.md) | `Toggle` switches and `Segmented` controls with their options. |
 | [Stepper](./api/stepper.md) | The `Stepper` number control and its options. |
-| [Popup and dropdown](./api/popup-and-dropdown.md) | `Popup`, its open and close functions, and the `Dropdown` select. |
+| [Popup, dropdown and date picker](./api/popup-and-dropdown.md) | `Popup`, its open and close functions, the `Dropdown` select and the `DatePicker` calendar. |
 | [Toast](./api/toast.md) | `CC_ShowToast` and the `Toast` message that floats at the bottom of the window. |
 | [Images](./api/images.md) | `Image`, scale modes and texture loading. Raylib only. |
 | [Spacers and dividers](./api/spacers-and-dividers.md) | `HSpacer`, `VSpacer`, `Spacer`, `HDivider`, `VDivider`. |
