@@ -4,6 +4,8 @@ Use `.floating` to position an element relative to its parent, another element, 
 
 Set `.floating = { ... }` with fields from `CC_FloatingElementConfig`, an alias for `Clay_FloatingElementConfig`.
 
+For a menu or select that opens on a press and closes on an outside click or Escape, use [`Popup` and `Dropdown`](./api/popup-and-dropdown.md), which handle the open state for you.
+
 ## Basic tooltip
 
 ```c

@@ -17,6 +17,8 @@ export default {
         'api/text',
         'api/text-input',
         'api/toggle-and-segmented',
+        'api/stepper',
+        'api/popup-and-dropdown',
         'api/images',
         'api/spacers-and-dividers',
         'api/progress-indicators',

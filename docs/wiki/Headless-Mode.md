@@ -44,7 +44,7 @@ The project also builds a separate `ccompose_headless` static library when the r
 | `CC_Screenshot` | saves the last frame to a file | always returns `false` |
 | `CC_KeyDown`, `CC_MouseDown` and the other [input](./api/input.md) queries | read raylib's keyboard and mouse | always `false` or `{0, 0}` |
 | `CC_FillRect` and the other [drawing helpers](./Custom-Drawing.md#drawing-helpers) | draw with raylib | do nothing |
-| `Toggle`, `Segmented` | lay out and read Clay's pointer state | same layout, driven by `Clay_SetPointerState` |
+| `Toggle`, `Segmented`, `Stepper`, `Popup`, `Dropdown` | lay out and read Clay's pointer state | same layout, driven by `Clay_SetPointerState`. Dropdown's keyboard choice reads no keys headless |
 
 `CC_Running()` always returns `true` in headless mode. Run a bounded loop or a single frame.
 
