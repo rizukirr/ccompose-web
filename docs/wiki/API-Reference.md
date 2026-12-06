@@ -12,6 +12,8 @@ Names starting with `CC__` (two underscores) or ending in `_`, such as `CC_BOX_I
 | [Text](./api/text.md) | The `Text` leaf and its default size. |
 | [Text input](./api/text-input.md) | `TextInput`, its options, events, focus and the `CC_TextEdit` state. |
 | [Toggle and segmented](./api/toggle-and-segmented.md) | `Toggle` switches and `Segmented` controls with their options. |
+| [Stepper](./api/stepper.md) | The `Stepper` number control and its options. |
+| [Popup and dropdown](./api/popup-and-dropdown.md) | `Popup`, its open and close functions, and the `Dropdown` select. |
 | [Images](./api/images.md) | `Image`, scale modes and texture loading. Raylib only. |
 | [Spacers and dividers](./api/spacers-and-dividers.md) | `HSpacer`, `VSpacer`, `Spacer`, `HDivider`, `VDivider`. |
 | [Progress indicators](./api/progress-indicators.md) | `LinearProgress`, `CircularProgress` and indeterminate mode. |
