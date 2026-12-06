@@ -47,18 +47,20 @@ Box("Card",
 
 | Helper | Meaning |
 | --- | --- |
-| `RadiusAll(n)` | All four corners = `n`. Use large values (e.g. `999`) for a pill/circle shape on a square element. |
+| `RadiusAll(n)` | All four corners = `n`. Use a large value such as `999` for a pill on any element, or a circle on a square one. |
 | `RadiusTopBottom(t, b)` | Top corners = `t`, bottom corners = `b`. Cards with a rounded top edge and flat bottom. |
 | `RadiusLeftRight(l, r)` | Left corners = `l`, right corners = `r`. |
 | `RadiusOnly(.topLeft = ..., .topRight = ..., .bottomLeft = ..., .bottomRight = ...)` | Designated init. Unspecified corners default to `0`. |
 
 ```c
 .cornerRadius = RadiusAll(8)
-.cornerRadius = RadiusAll(999)              // pill / circle for square elements
+.cornerRadius = RadiusAll(999)              // pill, or a circle on a square element
 .cornerRadius = RadiusTopBottom(8, 0)       // rounded top, flat bottom
 .cornerRadius = RadiusLeftRight(0, 12)      // rounded right side only
 .cornerRadius = RadiusOnly(.topLeft = 8, .topRight = 8)
 ```
+
+Each corner is drawn with its own radius, for fills and borders alike, so `RadiusTopBottom(8, 0)` gives a background with square bottom corners. The renderer clamps every radius to half the element's shorter side, so a radius larger than the element draws a pill instead of arcs outside it. This holds for fills, borders, rounded images and shadows.
 
 ## Borders
 

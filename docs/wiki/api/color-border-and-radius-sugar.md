@@ -29,4 +29,4 @@ static void styled_box(void) {
 | `RadiusAll` | `RadiusAll(n)` | Every corner. A large value makes a pill. | [Styling](../Styling.md#corner-radius) |
 | `RadiusTopBottom` | `RadiusTopBottom(t, b)` | Top corners `t`, bottom corners `b`. | [Styling](../Styling.md#corner-radius) |
 | `RadiusLeftRight` | `RadiusLeftRight(l, r)` | Left corners `l`, right corners `r`. | [Styling](../Styling.md#corner-radius) |
-| `RadiusOnly` | `RadiusOnly(.topLeft = 8)` | Per corner. Unset corners are 0. | [Styling](../Styling.md#corner-radius) |
+| `RadiusOnly` | `RadiusOnly(.topLeft = 8)` | Per corner. Unset corners are 0. Every radius is clamped to half the element's shorter side. | [Styling](../Styling.md#corner-radius) |

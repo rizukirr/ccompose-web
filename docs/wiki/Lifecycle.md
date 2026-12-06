@@ -66,7 +66,7 @@ while (CC_Running() && !quit) {
 }
 ```
 
-`SetExitKey` and `KEY_*` come from raylib, which `ccompose.h` includes when the raylib backend is on. Call `SetExitKey` after `CC_Init()`, because the window doesn't exist before that. For keyboard shortcuts, call raylib's `IsKeyPressed(KEY_...)` inside the frame. Under [Web (WASM)](./Web.md), `CC_RUN_LOOP` hands the loop to the browser, so a `quit` flag has no effect: the page keeps running until the tab closes.
+`SetExitKey` and `KEY_*` come from raylib, which `ccompose.h` includes when the raylib backend is on. Call `SetExitKey` after `CC_Init()`, because the window doesn't exist before that. For keyboard shortcuts, call `CC_ShortcutPressed(CC_MOD_CTRL, CC_KEY_S)` or `CC_KeyPressed(CC_KEY_...)` inside the frame. See [Input](./api/input.md). Under [Web (WASM)](./Web.md), `CC_RUN_LOOP` hands the loop to the browser, so a `quit` flag has no effect: the page keeps running until the tab closes.
 
 ### `void CC_Begin(void)`
 
@@ -110,6 +110,57 @@ int main(void) {
 ```
 
 The frame function takes no arguments. Pass shared state through a file-scope pointer or static. See `examples/demo.c` for the pattern.
+
+## Redrawing only when needed
+
+ccompose idles. After each frame it waits for input before drawing the next one, so a window that nothing is happening in uses no CPU. Input wakes it, and it keeps drawing for a tenth of a second after, so a click's hover and press feedback finish.
+
+Anything that changes without input has to ask for frames. ccompose's own animating parts do this themselves: a focused text field's caret, an indeterminate progress indicator, a [transition](./Transitions.md), scroll momentum and a running [task](./api/tasks.md). Your own animation calls `CC_RequestFrames`:
+
+```c
+// A clock that ticks once a second: one request covers the next second.
+CC_RequestFrames(1.0);
+
+// An animation driven every frame: ask for the next frame while it runs.
+if (spinning) {
+    angle += 90.0f * CC_FrameTime();
+    CC_RequestFrames(0);
+}
+```
+
+`CC_RequestFrames(seconds)` keeps drawing for at least `seconds` from now. `0` or less asks for the next frame only. A shorter request never cuts a longer one short. Headless builds draw nothing, so the request only matters with the raylib backend.
+
+## Time
+
+`CC_Time()` returns seconds since `CC_Init()`, and `CC_FrameTime()` the seconds between the starts of the last two frames, so timers and animation need no raylib calls.
+
+```c
+static double toast_until;
+
+if (CC_Clicked("Save")) {
+    save();
+    toast_until = CC_Time() + 3.0;
+}
+if (CC_Time() < toast_until) {
+    Text("Saved");
+    CC_RequestFrames(toast_until - CC_Time());   // wake up to hide it
+}
+```
+
+`CC_Time` is `0` before `CC_Init()` and after `CC_Shutdown()`, and never decreases in between. The raylib backend reads `GetTime()`, and headless builds read the system clock. `CC_FrameTime` is `0` before the second frame. Because ccompose idles, the time between two frames can be long, so scale an animation by `CC_FrameTime()` and clamp it if a jump would look wrong.
+
+## Screenshots
+
+`CC_Screenshot(path)` saves the frame `CC_End()` just drew, for visual tests and bug reports:
+
+```c
+CC_Begin();
+build_ui();
+CC_End();
+if (!CC_Screenshot("today.png")) fprintf(stderr, "screenshot failed\n");
+```
+
+Call it after `CC_End()` and before the next `CC_Begin()`. raylib picks the format from the extension, so use `.png`. The image is the window's size in render pixels, which is larger than the layout size on a high DPI display. It returns false and writes nothing when `path` is `NULL`, before `CC_Init()`, and always in headless mode, where there is no window to read. A test that renders a few frames and then saves one checks a whole screen in one run.
 
 ## Window configuration
 
@@ -177,7 +228,7 @@ Text("Status",
      .textColor = Color(220, 220, 220, 255));
 ```
 
-Load each font at the largest size you draw it. The glyph atlas is mipmapped and sampled trilinearly, so smaller sizes stay sharp. Drawing larger than `base_size` blurs.
+The glyph atlas is mipmapped and sampled trilinearly, so text drawn smaller than `base_size` stays sharp. Text drawn larger rebuilds the atlas at the drawn size, rounded up to a multiple of 16 and capped at `CC_FONT_MAX_ATLAS_SIZE` (`128`), so it stays sharp too. The rebuild costs one extra frame the first time a larger size appears, so load each font at the size you draw it most. Font `0`, raylib's bitmap default, is never rebuilt.
 
 `CC_LoadFont` loads 400 glyphs, codepoints U+0020 to U+01AF (ASCII, Latin-1, Latin Extended-A and part of Extended-B). Text is measured and drawn by UTF-8 code point, so `×`, `°` and accented letters lay out correctly. A character outside the loaded range draws as raylib's fallback glyph.
 

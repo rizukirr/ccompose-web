@@ -1,6 +1,6 @@
 # Lifecycle and window
 
-Every ccompose program follows the same shape: configure the window, call `CC_Init()` once, then run a loop that builds the UI between `CC_Begin()` and `CC_End()` every frame. Window settings are read by `CC_Init()`, so set them first. `CC_RUN_LOOP` is the portable form of the loop that also works in the browser.
+Every ccompose program follows the same shape: configure the window, call `CC_Init()` once, then run a loop that builds the UI between `CC_Begin()` and `CC_End()` every frame. Window settings are read by `CC_Init()`, so set them first. `CC_RUN_LOOP` is the portable form of the loop that also works in the browser. ccompose idles between frames: after one it waits for input before drawing the next, unless something asked for frames with `CC_RequestFrames`.
 
 ## Example
 
@@ -40,3 +40,7 @@ int main(void) {
 | `CC_End` | `CC_RenderCommandArray (void)` | Finish the layout, draw it, present. Returns the render commands. | [Lifecycle](../Lifecycle.md#cc_rendercommandarray-cc_endvoid) |
 | `CC_RUN_LOOP` | `CC_RUN_LOOP(frame_fn)` | Portable main loop: a `while` natively, `emscripten_set_main_loop` on the web. | [Web (WASM)](../Web.md#writing-portable-code-cc_run_loop) |
 | `CC_SetViewport` | `void (float width, float height)` | Layout size for headless runs. No effect with raylib, which reads the window size every frame. | [Headless mode](../Headless-Mode.md) |
+| `CC_RequestFrames` | `void (double seconds)` | Keep drawing for at least `seconds`, for an animation. `0` asks for the next frame only. ccompose's own animating parts request frames themselves. | [Lifecycle](../Lifecycle.md#redrawing-only-when-needed) |
+| `CC_Time` | `double (void)` | Seconds since `CC_Init`. `0` before it and after `CC_Shutdown`. Works headless. | [Lifecycle](../Lifecycle.md#time) |
+| `CC_FrameTime` | `float (void)` | Seconds between the starts of the last two frames. `0` before the second frame. | [Lifecycle](../Lifecycle.md#time) |
+| `CC_Screenshot` | `bool (const char *path)` | Save the frame `CC_End` just drew to `path`, such as `"shot.png"`. Call after `CC_End`. Always false headless. | [Lifecycle](../Lifecycle.md#screenshots) |

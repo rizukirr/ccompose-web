@@ -1,6 +1,6 @@
 # Fonts
 
-`Text` uses a global font, size and color unless a call overrides them. Load a font file with `CC_LoadFont` after `CC_Init()`, then make it the default with `CC_InitFont`. Slot 0 is always raylib's built-in font, and up to 15 more can be loaded.
+`Text` uses a global font, size and color unless a call overrides them. Load a font file with `CC_LoadFont` after `CC_Init()`, then make it the default with `CC_InitFont`. Slot 0 is always raylib's built-in font, and up to 15 more can be loaded. Text drawn larger than a font's load size rebuilds its atlas at the larger size, up to `CC_FONT_MAX_ATLAS_SIZE`, so large text stays sharp.
 
 ## Example
 
