@@ -235,6 +235,68 @@ For ids built at runtime, use `CC_ElementDataOf(CC_IdI("row", i))`, or `CC_GetEl
 
 The box comes from the last finished layout, so like hover and click it is one frame behind. Check `.found`, and expect an empty or stale box on the frame an element first appears or changes size. To anchor a popup that must track its anchor exactly, [attach it by id](./Floating.md#dropdown-attached-by-id) instead.
 
+## Keyboard
+
+The keyboard has no focus system outside text inputs, so a key press belongs to the whole window. Read it anywhere in the frame with the [input functions](./api/input.md), which take `CC_KEY_*` constants and need no `raylib.h`.
+
+### Shortcuts
+
+`CC_ShortcutPressed(mods, key)` is true on the frame `key` goes down while the held modifiers are exactly `mods`. Exact means Ctrl+Shift+Z does not also fire Ctrl+Z, so check the longer shortcut first or rely on the match:
+
+```c
+if (CC_ShortcutPressed(CC_MOD_CTRL, CC_KEY_S))                save_file();
+if (CC_ShortcutPressed(CC_MOD_CTRL, CC_KEY_Z))                undo();
+if (CC_ShortcutPressed(CC_MOD_CTRL | CC_MOD_SHIFT, CC_KEY_Z)) redo();
+```
+
+Keys are physical keys on a US layout, so `CC_KEY_EQUAL` is the key that types `=` and `+`. On most layouts `+` needs Shift, which an exact match would reject. For a zoom shortcut that should work with or without Shift, test the Ctrl bit yourself:
+
+```c
+if ((CC_ModsDown() & CC_MOD_CTRL) != 0) {
+    if (CC_KeyPressed(CC_KEY_EQUAL) || CC_KeyPressed(CC_KEY_KP_ADD))      zoom_in();
+    if (CC_KeyPressed(CC_KEY_MINUS) || CC_KeyPressed(CC_KEY_KP_SUBTRACT)) zoom_out();
+    if (CC_KeyPressed(CC_KEY_ZERO)  || CC_KeyPressed(CC_KEY_KP_0))        zoom_reset();
+}
+```
+
+### Keys while typing
+
+A focused [text input](./Text-Input.md) reads typed characters, Backspace, Delete, Left, Right, Home, End, Enter and Escape for itself. Skip plain-key shortcuts while one has focus, or typing a letter also runs its command:
+
+```c
+bool typing = CC_TextInputFocused("search");
+if (!typing && CC_KeyPressed(CC_KEY_SLASH)) CC_TextInputFocus("search");
+if (!typing && CC_KeyPressed(CC_KEY_DELETE)) delete_selected();
+```
+
+Shortcuts with Ctrl are usually safe to read while typing, apart from the ones a text input handles itself, Ctrl+A and Ctrl+V.
+
+### Held keys
+
+`CC_KeyPressed` fires once per press, without auto-repeat. For something that moves while a key is held, read `CC_KeyDown`, scale by `CC_FrameTime()`, and ask for frames while it moves, because ccompose [idles](./Lifecycle.md#redrawing-only-when-needed) between frames:
+
+```c
+float dx = 0;
+if (CC_KeyDown(CC_KEY_LEFT))  dx -= 1;
+if (CC_KeyDown(CC_KEY_RIGHT)) dx += 1;
+if (dx != 0) {
+    offset_x += dx * 400.0f * CC_FrameTime();         // 400 px per second
+    CC_RequestFrames(0);
+}
+```
+
+### Escape and the built-in keys
+
+`CC_Init` turns off raylib's Escape-closes-window key, so Escape is free for the app. ccompose uses it to blur a focused text input and to close an open [popup](./api/popup-and-dropdown.md). While a `Dropdown` or `DatePicker` is open, its arrows, Home, End, Page Up, Page Down and Enter choose an option or a day. To give Escape a job of your own, such as leaving a dialog, check that none of these is using it. Do it at the start of the frame, before the widgets run, because a field blurs and a popup closes during the frame Escape is pressed:
+
+```c
+if (CC_KeyPressed(CC_KEY_ESCAPE) && !CC_TextInputFocused("name")
+    && !CC_PopupIsOpen("menu.popup"))
+    close_dialog();
+```
+
+Headless builds have no keyboard, so every key query returns false.
+
 ## Gotchas
 
 - Clay queries the previous frame's layout. On a new element's first frame, hover and click queries return `false`.
@@ -247,4 +309,4 @@ The box comes from the last finished layout, so like hover and click it is one f
   if (save_clicked) show_toast();
   ```
 - Holding the mouse button outside an element and dragging over it shows pressed alpha. Clay does not record where the press began.
-- For double-click or right-click handling, use raylib input functions and Clay pointer queries directly.
+- For a right click, combine the hover query with the mouse button: `CC_Hovered("row") && CC_MousePressed(CC_MOUSE_RIGHT)`. For a double click, compare `CC_Time()` between two `CC_Clicked` frames.
