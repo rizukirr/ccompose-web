@@ -6,7 +6,7 @@ Build ccompose on Linux, macOS, or Windows, or add it as a dependency of your pr
 
 - CMake 3.23 or later.
 - A C compiler with C11 support. GCC, Clang and MSVC all work. C17 and C23 are also supported via `-DCCOMPOSE_C_STANDARD=17` or `23`.
-- raylib 5.5 *(optional)*. If raylib is already installed through your package manager or vcpkg, CMake uses it. Otherwise ccompose downloads and builds it with `FetchContent`.
+- raylib 6.2 or newer *(optional)*. If it is already installed through your package manager or vcpkg, CMake uses it. Otherwise, or if the installed raylib is older, ccompose downloads and builds it with `FetchContent`.
 
 ## Linux
 
@@ -15,7 +15,7 @@ cmake -S . -B build
 cmake --build build
 ```
 
-When CMake can't find an installed raylib, it fetches raylib 5.5 from GitHub and builds it. That source build needs the X11 and GL development headers:
+When CMake can't find raylib 6.2 or newer, it fetches raylib 6.2 from GitHub and builds it. That source build needs the X11 and GL development headers:
 
 ```bash
 # Debian / Ubuntu
@@ -62,7 +62,7 @@ cmake -S . -B build ^
 cmake --build build --config Debug
 ```
 
-Without vcpkg, CMake fetches and builds raylib 5.5 itself. MSVC alone is enough, no extra system packages.
+Without vcpkg, CMake fetches and builds raylib 6.2 itself. MSVC alone is enough, no extra system packages.
 
 Visual Studio generators are multi-config, so outputs land in a per-config folder such as `build/examples/Debug/`.
 
@@ -113,7 +113,7 @@ ctest --test-dir build --output-on-failure      # headless smoke tests
 | `CCOMPOSE_INSTALL` | `ON` when top-level and not cross-compiling | Generate install rules and a CMake package config so consumers can `find_package(ccompose)`. Forced off under Emscripten and cross-compiling. |
 | `CCOMPOSE_TARGET_WEB` | `ON` under the Emscripten toolchain | Build for the browser. See [Web (WASM)](./Web.md). |
 | `CCOMPOSE_C_STANDARD` | `11` | Language standard: `11`, `17` or `23`. |
-| `CCOMPOSE_RAYLIB_VERSION` | `5.5` | raylib tag to fetch from `raysan5/raylib` when `find_package(raylib)` fails. |
+| `CCOMPOSE_RAYLIB_VERSION` | `6.2` | Oldest installed raylib to accept, and the tag to fetch from `raysan5/raylib` without one. A build folder keeps the value it was first configured with, so delete the folder after updating ccompose. |
 
 ## Using ccompose in your project
 
