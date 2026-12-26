@@ -269,7 +269,7 @@ if (!typing && CC_KeyPressed(CC_KEY_SLASH)) CC_TextInputFocus("search");
 if (!typing && CC_KeyPressed(CC_KEY_DELETE)) delete_selected();
 ```
 
-Shortcuts with Ctrl are usually safe to read while typing, apart from the ones a text input handles itself, Ctrl+A and Ctrl+V.
+Shortcuts with Ctrl are usually safe to read while typing, apart from the ones a text input handles itself: Ctrl+A, Ctrl+C, Ctrl+X and Ctrl+V.
 
 ### Held keys
 
