@@ -175,7 +175,7 @@ Override explicitly:
 
 ```bash
 cmake -S . -B build \
-  -DCCOMPOSE_RAYLIB_VERSION=5.5 \
+  -DCCOMPOSE_RAYLIB_VERSION=6.2 \
   -Draylib_ROOT=/path/to/raylib/install
 ```
 

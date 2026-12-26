@@ -36,7 +36,7 @@ Use [`CC_RUN_LOOP`](#cc_run_loopframe_fn) to run the frame function. It selects 
 5. Install `Raylib_MeasureText` as Clay's text-measure function.
 6. Register `CC_Shutdown` with `atexit()`.
 
-If the window cannot open, for example because there is no display, or the arena cannot be allocated, `CC_Init` prints an error to stderr and exits the program with `EXIT_FAILURE`. raylib 5.5 is an exception: if the program's first window cannot open, raylib itself crashes before `CC_Init` can print the error.
+If the window cannot open, for example because there is no display, or the arena cannot be allocated, `CC_Init` prints an error to stderr and exits the program with `EXIT_FAILURE`.
 
 Call `CC_SetWindow`, `CC_SetWindowFlags`, and `CC_SetErrorHandler` before `CC_Init()`. To change a window afterward, use raylib's `SetWindowSize()` or `SetWindowTitle()`. `CC_SetBackground` applies to the next frame because `CC_End()` reads it each time.
 
