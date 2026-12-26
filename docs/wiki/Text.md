@@ -10,10 +10,10 @@ Text("Hello, world!",
      .fontSize  = 32);
 ```
 
-`Text(str, ...)` accepts a NUL-terminated `const char *`. `CC_StrIntern()` copies its bytes into a process-lifetime pool and gives Clay a stable pointer with `.isStaticallyAllocated = true`.
+`Text(str, ...)` accepts a NUL-terminated `const char *` and copies its bytes into storage that lasts for the frame.
 
-- Caller buffers can expire after the call because interning copies the bytes.
-- Repeated content reuses the same interned pointer.
+- Caller buffers can expire or change right after the call.
+- The characters in the render commands stay valid until the next `CC_Begin()`.
 - Dynamic strings work with `snprintf`, slices, or UTF-8 buffers:
 
 ```c
@@ -22,7 +22,7 @@ snprintf(buf, sizeof buf, "FPS: %d", fps);
 Text(buf, .textColor = Color(200,200,200,255), .fontSize = 12);
 ```
 
-Each unique string remains in the intern pool for the process lifetime. Avoid passing large amounts of new text every frame.
+Text can change every frame. ccompose reuses the storage, so memory depends on how much text two frames draw, not on how many different strings the app has shown. See [Architecture: memory model](./Architecture.md#memory-model).
 
 ## Style fields
 
@@ -41,7 +41,7 @@ Arguments map directly to `CC_TextElementConfig` (Clay's `Clay_TextElementConfig
 
 ## Fonts
 
-Slot `0` is always the raylib default font. To use a custom font, call `CC_LoadFont()` after `CC_Init()` and pass the returned id as `.fontId`:
+Slot `0` is always the raylib default font, and an id that `CC_LoadFont()` never returned draws with it too. To use a custom font, call `CC_LoadFont()` after `CC_Init()` and pass the returned id as `.fontId`:
 
 ```c
 int FONT_TITLE = CC_LoadFont("resources/Roboto-Bold.ttf", 42);
@@ -143,5 +143,5 @@ Per-call `.textColor` wins over the global. See [Lifecycle](./Lifecycle.md#int-c
 
 ## Performance notes
 
-- Clay caches measurements by `(chars-pointer, length, font, size)`. `CC_StrIntern` reuses the pointer for matching content, so a formatted `"FPS: 60"` can share a cache entry with the same literal. New content requires a fresh measurement.
+- Clay caches measurements by text content, font, size and letter spacing, so a formatted `"FPS: 60"` can share a cache entry with the same literal. New content requires a fresh measurement.
 - For `CLAY_ERROR_TYPE_TEXT_MEASUREMENT_CAPACITY_EXCEEDED`, increase the cache with `Clay_SetMaxMeasureTextCacheWordCount(n)` after `CC_Init()`.

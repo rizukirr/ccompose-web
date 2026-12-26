@@ -131,7 +131,7 @@ while (CC_Running()) {
 This gives you control of pass order. You also need to provide the renderer declaration and font table:
 
 - `Clay_Raylib_Render` is compiled into `libccompose` but not declared in `ccompose.h`. Declare it yourself: `void Clay_Raylib_Render(Clay_RenderCommandArray commands, Font *fonts);`
-- The font table `CC_LoadFont()` fills is private to ccompose. In this pattern, keep your own `Font my_fonts[]` (slot 0 = `GetFontDefault()`), load fonts with raylib's `LoadFontEx`, and use their array index as `.fontId`. Fonts loaded with `CC_LoadFont()` won't render correctly in this pattern.
+- The font table `CC_LoadFont()` fills is private to ccompose. In this pattern, keep your own `Font my_fonts[]` (slot 0 = `GetFontDefault()`), load fonts with raylib's `LoadFontEx`, and use their array index as `.fontId`. Fonts loaded with `CC_LoadFont()` won't render correctly in this pattern. ccompose cannot check ids against your array, so keep every `.fontId` you use inside it.
 
 ## Loading raylib assets through ccompose
 

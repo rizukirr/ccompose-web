@@ -157,7 +157,7 @@ Two possible causes:
   int FONT_UI = CC_LoadFont("resources/Inter.ttf", 16);
   if (FONT_UI < 0) FONT_UI = 0;
   ```
-- Pass the returned id as `.fontId`, or select it with `CC_InitFont`. A `.fontId` of `0` uses the global font.
+- Pass the returned id as `.fontId`, or select it with `CC_InitFont`. A `.fontId` of `0` uses the global font, and an id that `CC_LoadFont` never returned draws in raylib's default font.
 
 ### Sidebar `Button`s visually overlap or don't stack
 

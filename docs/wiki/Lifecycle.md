@@ -40,7 +40,9 @@ Call `CC_SetWindow`, `CC_SetWindowFlags`, and `CC_SetErrorHandler` before `CC_In
 
 ### `void CC_Shutdown(void)`
 
-Unloads custom fonts, closes the raylib window, and frees the Clay arena. Safe to call multiple times and safe to call after `CC_Init()` has never been called.
+Unloads custom fonts, closes the raylib window, and frees the Clay arena and every string ccompose holds. It also releases keyboard focus from any text field. Safe to call multiple times, and safe to call when `CC_Init()` was never called.
+
+You can call `CC_Init()` again afterwards. Font ids, textures and strings from `CC_IdF`, `CC_IdI` or `CC_StrIntern` belong to the session that created them, so load or build them again.
 
 ### `bool CC_Running(void)`
 
@@ -83,7 +85,7 @@ Ends the current frame. Calls `Clay_EndLayout(GetFrameTime())`, then:
 3. `Clay_Raylib_Render(commands, fonts)`
 4. `EndDrawing()`
 
-Returns Clay's render command array for inspection or post-processing. With raylib, the frame has already been drawn when this function returns. Headless builds return the commands without drawing.
+Returns Clay's render command array for inspection or post-processing. The commands and the text in them stay valid until the next `CC_Begin()`. With raylib, the frame has already been drawn when this function returns. Headless builds return the commands without drawing.
 
 ### `CC_RUN_LOOP(frame_fn)`
 

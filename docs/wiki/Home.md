@@ -34,7 +34,7 @@ int main(void) {
 - Every container macro (`Column`, `Row`, `Box`, `Button`) opens a Clay element. Fields map directly to `Clay_ElementDeclaration`. `Button` also lowers its background alpha while hovered or pressed.
 - Containers use a single-iteration `for` loop, so `Column(...) { ... }` compiles as C11.
 - The raylib backend is enabled by default. Use `-DCCOMPOSE_BACKEND_RAYLIB=OFF` for headless builds, CI, and tests.
-- Clay owns the layout arena. ccompose adds no allocations after `CC_Init()`.
+- Clay owns the layout arena. ccompose reuses its own text storage between frames. See [Architecture: memory model](./Architecture.md#memory-model).
 
 ## Navigation
 
