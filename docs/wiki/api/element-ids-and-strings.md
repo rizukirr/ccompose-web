@@ -28,4 +28,4 @@ static void rows(int count) {
 | `CC_IDI` | `CC_ElementId CC_IDI("label", index)` | Clay's hashed id for a label plus an index, for raw `CLAY({ ... })` blocks. Does not match `CC_IdI`. | [Containers](../Containers.md#id-guidance) |
 | `CC_SID` | `CC_ElementId CC_SID(CC_String s)` | Id from a runtime string. | [Containers](../Containers.md#id-guidance) |
 | `CLAY_ID` | `CC_ElementId CLAY_ID("label")` | Clay's id from a literal. Use `.id` for `.floating.parentId`. | [Floating](../Floating.md#dropdown-attached-by-id) |
-| `CC_StrIntern` | `CC_String (const char *s)` | Copy a runtime string into permanent storage, so it stays valid after your buffer is reused. | [Architecture](../Architecture.md) |
+| `CC_StrIntern` | `CC_String (const char *s)` | Copy a runtime string into permanent storage, so it stays valid after your buffer is reused. Every distinct string is kept until `CC_Shutdown`. `Text` copies its argument, so it does not need this. | [Architecture](../Architecture.md) |

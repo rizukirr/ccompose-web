@@ -24,7 +24,7 @@ The `ccompose` library statically links three layers:
 
 ### Clay
 
-Clay is vendored at `include/clay.h`, with a mirror at `external/clay/` for the FetchContent vendor layout. Clay owns the per-frame layout state in its arena. ccompose adds no allocations after `CC_Init()`.
+Clay is vendored at `include/clay.h`, with a mirror at `external/clay/` for the FetchContent vendor layout. Clay owns the per-frame layout state in its arena. See [Memory model](#memory-model) for what ccompose allocates itself.
 
 Treat `include/clay.h` and `external/clay/` as read-only vendor code. Upgrades should be atomic and documented.
 
@@ -37,7 +37,7 @@ The core wraps Clay's element-open, configure, and close calls in C block macros
 | types | `ccompose/types.h` | `intern.c` | `CC_*` aliases of Clay types, `CC_StrIntern`, element ids |
 | sugar | `ccompose/sugar.h` | | `Grow()`, `PadAll()`, `Color()` and the other shorthands |
 | core | `ccompose/core.h` | `core.c` | `CC_Init`, `CC_Begin`, `CC_End`, window settings, `CC_RUN_LOOP` |
-| text | `ccompose/text.h` | `font.c` | Fonts, global text style, `Text()` |
+| text | `ccompose/text.h` | `font.c`, `frame_text.c` | Fonts, global text style, `Text()` and its per-frame storage |
 | element | `ccompose/element.h` | `element.c` | `Column`, `Row`, `Box`, `Element`, Box layers |
 | leaf | `ccompose/leaf.h` | `leaf.c` | Spacers and dividers |
 | draw | `ccompose/draw.h` | `draw.c` | `Draw` callbacks and the draw slot pool |
@@ -88,7 +88,7 @@ for (CC_Scope cc_scope_42_ = CC_OpenElement(
      cc_scope_42_.active;
      CC_CloseScope(&cc_scope_42_)) {
     Clay__OpenTextElement(
-        CC_StrIntern("hi"),
+        CC__FrameStr("hi"),                              // copy that lasts for the frame
         (CC_TextElementConfig){
             .fontSize = 14,
             .textColor = (CC_Color){255,255,255,255},
@@ -112,6 +112,7 @@ CC_Begin()
   ├─ Clay_SetLayoutDimensions
   ├─ Clay_SetPointerState
   ├─ Clay_UpdateScrollContainers
+  ├─ recycle the text storage of the frame before last
   └─ Clay_BeginLayout
 
 your UI code
@@ -130,7 +131,7 @@ Your code describes the layout again each frame. Clay retains the layout state i
 
 ## Memory model
 
-Exactly one heap allocation happens inside ccompose, in `CC_Init`:
+`CC_Init` allocates one arena for Clay:
 
 ```c
 uint32_t memory_size = Clay_MinMemorySize();
@@ -140,6 +141,15 @@ Clay_Initialize(arena, cc__viewport, /* error handler */);
 ```
 
 This arena holds Clay's per-frame element pool, text measurement cache, and internal bookkeeping. It's freed in `CC_Shutdown` (also via `atexit`).
+
+Strings live outside the arena, in two places:
+
+| What | How long it lives | Growth |
+| --- | --- | --- |
+| Text drawn by `Text`, text fields and the other widgets | Two sets of heap chunks swap on every `CC_Begin`. A string stays readable until the second `CC_Begin` after it was drawn. | Bounded by the text two frames draw. Chunks are reused, so steady text allocates nothing. |
+| Element ids, and strings passed to `CC_StrIntern`, `CC_IdF` or `CC_IdI` | Until `CC_Shutdown` | One copy per distinct string, so build ids from a bounded set. |
+
+A set of text chunks is overwritten with zeros before it is reused or freed. While an element runs its exit transition, its text is carried into the current set each frame, so it stays intact until the transition ends.
 
 If the layout exceeds Clay's element or text capacity, Clay reports one of these errors:
 
@@ -158,7 +168,7 @@ The limits take effect at the next arena reset, on the next `CC_Begin`.
 
 ## Font management
 
-The font table uses `CC_MAX_FONTS` (16) slots, with raylib's default font in slot 0. Call `CC_LoadFont` after `CC_Init` so raylib has an active GL context. `Clay_Raylib_Render` resolves each `fontId` through the font array.
+The font table uses `CC_MAX_FONTS` (16) slots, with raylib's default font in slot 0. Call `CC_LoadFont` after `CC_Init` so raylib has an active GL context. The renderer looks each `fontId` up in this table and uses the default font for an id that `CC_LoadFont` never returned.
 
 Load a font with `CC_LoadFont`, then select it with `CC_InitFont(fontId, base_size)`. `Text` uses that id when `.fontId` is zero and that size when `.fontSize` is zero. `CC_InitFont` uses the same implementation in both backends, with a backend-specific bounds check.
 
@@ -173,14 +183,15 @@ From `CMakeLists.txt`:
 | `ccompose` | Main static library (with or without raylib backend depending on `CCOMPOSE_BACKEND_RAYLIB`). |
 | `ccompose::ccompose` | Alias of `ccompose` for subdirectory consumers. |
 | `ccompose_demo` | Example binary, only built when `CCOMPOSE_BUILD_EXAMPLES` and the raylib backend are both on. |
-| `ccompose_headless` | Separate static library that always builds the same `src/*.c` files with `-DCCOMPOSE_NO_BACKEND`. Only used by the smoke test, so headless tests run regardless of the main target's backend config. |
+| `ccompose_headless` | Separate static library that always builds the same `src/*.c` files with `-DCCOMPOSE_NO_BACKEND`. Only used by the headless tests, so they run regardless of the main target's backend config. |
 | `ccompose_smoke_test` | Registered with CTest, links against `ccompose_headless`. |
+| `ccompose_backend_test` | Registered with CTest only when the raylib backend is on. Links against `ccompose`, opens a hidden window, and reports skipped on Linux without a display. |
 
 The split between `ccompose` and `ccompose_headless` means:
 
 - Top-level builds can have the raylib backend on and still run headless tests.
-- Tests never accidentally link against raylib.
-- Adding new tests requires linking them to `ccompose_headless`, not `ccompose`.
+- Headless tests never accidentally link against raylib.
+- `ccompose_add_test(name source)` links a new test to `ccompose_headless`. Pass `ccompose` as a third argument only for a test that needs a window.
 
 ## Warning discipline
 
@@ -192,8 +203,8 @@ Use `Column`, `Row`, `Box`, `Element`, `Button`, `Text`, `CC_Hovered`, and `CC_C
 
 | Symbol | Role |
 | --- | --- |
-| `CC_String CC_StrIntern(const char *s)` | Intern a NUL-terminated C string into a process-lifetime pool and return a `CC_String` (alias for `Clay_String`) with a stable pointer + length. Used internally by every `Column`/`Row`/`Text`/`Image`/`CC_Hovered` id argument. Empty / `NULL` input returns a zero-length string. |
-| `CC__Str(s)` macro | One-character alias for `CC_StrIntern(s)`. Used by the public macros so they read uniformly. |
+| `CC_String CC_StrIntern(const char *s)` | Intern a NUL-terminated C string into a process-lifetime pool and return a `CC_String` (alias for `Clay_String`) with a stable pointer + length. Used internally by every `Column`/`Row`/`Image`/`CC_Hovered` id argument. `Text` content does not go through it. Empty / `NULL` input returns a zero-length string. |
+| `CC__Str(s)` macro | Alias for `CC_StrIntern(s)`. Used by the public macros for their id argument. |
 | `CC_SID` macro | Build a `Clay_ElementId` from a `CC_String` at runtime (`#define CC_SID CLAY_SID`). |
 | `CC_PointerOver` | Alias for `Clay_PointerOver`. `CC_Hovered("id")` expands to `CC_PointerOver(CC_SID(CC__Str("id")))`. |
 | `CC_OpenElement(CC_String id, CC_LayoutDirection direction, CC_ElementDeclaration decl)` | Open a Clay element and push it onto the stack. Returns a `CC_Scope` whose `.active` field is `1` for the body iteration. |

@@ -81,4 +81,5 @@ if (ev & CC_TEXT_INPUT_SUBMITTED) search(city.text);
 - Ids hash by content, so two fields with the same id share focus.
 - There is no IME support and no mouse caret placement or drag selection.
 - Pasting stops at the first newline.
+- There is no masked password mode. ccompose wipes its own frame copies of the text, but your `CC_TextEdit` keeps the content until you clear it, and the renderer's buffer can still hold recently drawn text.
 - In a headless build the field lays out the same elements but reads no keys.
