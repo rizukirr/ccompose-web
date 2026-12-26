@@ -4,7 +4,7 @@ Docusaurus documentation and a code-led homepage for [ccompose](https://github.c
 
 ## Local development
 
-Use Node.js 20 or newer, as required by Docusaurus 3.10.2, and npm. The lockfile records the resolved dependencies.
+Use Node.js 20.19 or newer and npm. The `overrides` in `package.json` pin patched versions of packages Docusaurus 3.10.2 depends on, and some of those need 20.19. The lockfile records the resolved dependencies.
 
 ```sh
 npm ci
