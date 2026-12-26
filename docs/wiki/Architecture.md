@@ -186,6 +186,7 @@ From `CMakeLists.txt`:
 | `ccompose_headless` | Separate static library that always builds the same `src/*.c` files with `-DCCOMPOSE_NO_BACKEND`. Only used by the headless tests, so they run regardless of the main target's backend config. |
 | `ccompose_smoke_test` | Registered with CTest, links against `ccompose_headless`. |
 | `ccompose_backend_test` | Registered with CTest only when the raylib backend is on. Links against `ccompose`, opens a hidden window, and reports skipped on Linux without a display. |
+| `ccompose_clipboard_test` | Like `ccompose_backend_test`, for copy, cut and paste. It replaces the clipboard, so it reports skipped unless the `CI` environment variable is set. |
 
 The split between `ccompose` and `ccompose_headless` means:
 

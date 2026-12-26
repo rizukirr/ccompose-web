@@ -89,16 +89,9 @@ Choose the mode based on how much of the source image should remain visible:
 
 ## Rounded corners
 
-`Image` honors `.cornerRadius` on all three scale modes. The raylib backend renders rounded images through a cached `RenderTexture2D` with a `BLEND_MULTIPLIED` alpha-mask pass:
+`Image` honors `.cornerRadius` on all three scale modes, and each corner can have its own radius. With `ImgFit`, the corners are cut from the visible picture, not from the empty space around it.
 
-1. Look up (or allocate) an RT matching the bounding box, keyed on the Clay element id.
-2. Clear the RT. Draw a white rounded-rect mask at full size.
-3. Switch to `BLEND_MULTIPLIED` and draw the source texture over the mask. Pixels outside the rounded shape multiply by zero and disappear.
-4. Blit the RT to the screen at the element's bounding box.
-
-Zero-radius images draw directly with `DrawTexturePro`. The mask pass runs only for rounded images.
-
-The cache holds 32 entries, evicts entries unused for 120 frames, and clears on `CC_Shutdown()`. It uses the Clay element id as its key. Give rounded images stable, non-empty ids so they reuse their render textures across frames. Changing an id each frame forces reallocation.
+Transparent pixels in the texture stay transparent. The window's `FLAG_MSAA_4X_HINT`, which is on by default, smooths the cut edge. If you call `CC_SetWindowFlags`, keep that flag in the list.
 
 ```c
 Image("Avatar", ImgCrop(&avatar),
@@ -152,7 +145,5 @@ See [Headless mode](./Headless-Mode.md) for the general pattern.
 
 ## Performance notes
 
-- The mask cache allocates one `RenderTexture2D` per rounded image element. Once cached, each frame uses two `DrawTexturePro` calls and one `DrawRectangleRounded` call.
-- Resizing a rounded image reallocates its render texture. Avoid changing its dimensions every frame if possible.
-- Zero-radius images skip the cache and use one `DrawTexturePro` call.
+- The raylib backend draws a rounded image as textured triangles in raylib's normal batch, so it needs no extra texture and can change size every frame. Images that share a texture, such as an atlas, can share a draw call.
 - The 128-entry `CC_ImageRef` pool uses about 2 KB of BSS, at roughly 16 bytes per entry. Resetting it requires no allocation.
